@@ -122,29 +122,40 @@ export default async function CategoryPage({ params, searchParams }) {
 
       <main className="flex-1 site-container py-6 sm:py-8">
         <div
-          className="border-t-4 border-b border-b-[#e6e1d8] dark:border-b-[#1f2640] pt-3 pb-4 mb-6"
-          style={{ borderTopColor: pillar.accent }}
+          className="rounded-2xl overflow-hidden border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] shadow-xs mb-6"
         >
-          <nav className="flex flex-wrap items-center gap-1.5 text-xs text-[#6b7280] dark:text-slate-400 mb-2">
-            <Link href="/" className="hover:text-[#0A4DA2]">
-              প্রচ্ছদ
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <Link
-              href={`/category/${encodeURIComponent(rawSlug)}`}
-              className="font-bold text-[#0d0d12] dark:text-white hover:text-[#0A4DA2]"
-            >
-              {sectionName}
-            </Link>
-          </nav>
+          <div className="h-1.5 w-full" style={{ background: pillar.gradient }} />
+          <div className="px-5 py-4 sm:px-6 sm:py-5">
+            <nav className="flex flex-wrap items-center gap-1.5 text-xs text-[#6b7280] dark:text-slate-400 mb-2">
+              <Link href="/" className="hover:text-[#0A4DA2]">
+                প্রচ্ছদ
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <Link
+                href={`/category/${encodeURIComponent(rawSlug)}`}
+                className="font-bold text-[#0d0d12] dark:text-white hover:text-[#0A4DA2]"
+              >
+                {sectionName}
+              </Link>
+            </nav>
 
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h1 className="font-display-bn text-3xl sm:text-4xl font-black text-[#0d0d12] dark:text-white">
-              {sectionName}
-            </h1>
-            <span className="text-xs font-bold text-[#6b7280] dark:text-slate-400">
-              মোট সংবাদ: {toBanglaDigits(list.length)}টি
-            </span>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span
+                  className="inline-block h-8 w-2 rounded-full"
+                  style={{ background: pillar.gradient }}
+                />
+                <h1 className="font-display-bn text-3xl sm:text-4xl font-black text-[#0d0d12] dark:text-white">
+                  {sectionName}
+                </h1>
+              </div>
+              <span
+                className="rounded-full px-3 py-1 text-xs font-extrabold text-white shadow-2xs"
+                style={{ background: pillar.gradient }}
+              >
+                মোট সংবাদ: {toBanglaDigits(list.length)}টি
+              </span>
+            </div>
           </div>
         </div>
 

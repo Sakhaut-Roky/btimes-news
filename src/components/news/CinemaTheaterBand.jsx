@@ -12,7 +12,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import VideoPlayer from "@/components/news/VideoPlayer";
-import { categoryDisplayName } from "@/lib/brand";
+import { categoryDisplayName, getPillar } from "@/lib/brand";
 
 export default function CinemaTheaterBand({ articles = [] }) {
   const videoStories = articles.filter((a) => a.videoUrl);
@@ -71,14 +71,14 @@ export default function CinemaTheaterBand({ articles = [] }) {
           <div className="flex items-center gap-2.5">
             <Link
               href="/tube"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E] hover:bg-[#a30c24] px-4 py-1.5 text-xs font-extrabold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] hover:brightness-110 px-4 py-1.5 text-xs font-extrabold text-white transition-all shadow-md"
             >
               <span>সব ভিডিও</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/photostory"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 hover:border-[#F5B731] hover:text-[#F5B731] px-4 py-1.5 text-xs font-bold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F5B731]/50 bg-white/10 hover:bg-[#F5B731] hover:text-[#070913] px-4 py-1.5 text-xs font-bold text-white transition-colors"
             >
               <span>ফটো লুকবুক</span>
             </Link>
@@ -111,14 +111,17 @@ export default function CinemaTheaterBand({ articles = [] }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#070913] via-[#070913]/25 to-transparent" />
                 <div className="absolute left-5 right-5 bottom-5 flex items-end justify-between gap-4">
                   <div className="min-w-0">
-                    <span className="inline-block rounded-xs bg-[#C8102E] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                    <span
+                      className="inline-block rounded-full px-3 py-0.5 text-[11px] font-extrabold text-white shadow"
+                      style={{ background: getPillar(active.category).gradient }}
+                    >
                       {categoryDisplayName(active.category, active.categoryLabel)}
                     </span>
                     <h3 className="mt-2 font-display-bn text-xl sm:text-2xl font-black text-white line-clamp-2 group-hover:text-[#F5B731] transition-colors">
                       {active.title}
                     </h3>
                   </div>
-                  <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#C8102E] text-white shadow-xl group-hover:scale-110 transition-transform">
+                  <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] text-white shadow-xl group-hover:scale-110 transition-transform">
                     <Play className="h-5 w-5 fill-current ml-0.5" />
                   </span>
                 </div>

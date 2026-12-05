@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Camera } from "lucide-react";
+import { ArrowRight, Sparkles, Camera, Flame } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import PublicAd from "@/components/news/PublicAd";
@@ -8,7 +8,13 @@ import CinemaTheaterBand from "@/components/news/CinemaTheaterBand";
 import NewsState from "@/components/news/NewsState";
 import JsonLd from "@/components/seo/JsonLd";
 import { getNewsDataset } from "@/lib/news";
-import { BRAND, SITE_URL, categoryDisplayName, toBanglaDigits } from "@/lib/brand";
+import {
+  BRAND,
+  SITE_URL,
+  categoryDisplayName,
+  getPillar,
+  toBanglaDigits,
+} from "@/lib/brand";
 import {
   filterEntertainmentCategories,
   groupArticlesByCategory,
@@ -26,12 +32,19 @@ export const metadata = {
   },
 };
 
-function MagazineSectionHeader({ title, subtitle, href }) {
+function MagazineSectionHeader({ title, subtitle, href, slug = "culture" }) {
+  const pillar = getPillar(slug);
   return (
-    <div className="btimes-sec-head">
+    <div
+      className="btimes-sec-head"
+      style={{ "--sec-accent": pillar.accent }}
+    >
       <div>
         {subtitle && (
-          <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#C8102E] mb-0.5">
+          <span
+            className="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white mb-1.5 shadow-2xs"
+            style={{ background: pillar.gradient }}
+          >
             {subtitle}
           </span>
         )}
@@ -42,7 +55,8 @@ function MagazineSectionHeader({ title, subtitle, href }) {
       {href && (
         <Link
           href={href}
-          className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0A4DA2] dark:text-[#F5B731] hover:text-[#C8102E] transition-colors"
+          style={{ color: pillar.accent }}
+          className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10 px-3 py-1 text-xs font-extrabold hover:brightness-95 transition-all"
         >
           <span>সব দেখুন</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -77,7 +91,7 @@ export default async function HomePage() {
     })),
   };
 
-  // Band 1: Variety × Vanity Fair Entertainment Hero (adapts gracefully when < 4 stories exist)
+  // Band 1: Variety × Vanity Fair Entertainment Hero
   const used = new Set();
   const coverStory = prioritized.find((a) => a.image) || prioritized[0];
   if (coverStory) used.add(coverStory.id);
@@ -88,7 +102,7 @@ export default async function HomePage() {
   const latestWire = prioritized.filter((a) => !used.has(a.id)).slice(0, 6);
   latestWire.forEach((s) => used.add(s.id));
 
-  // Right Rail: আলোচিত বিনোদন (Sorted by real backend view_count, falls back to entertainment stories)
+  // Right Rail: আলোচিত বিনোদন
   const trendingFive = (() => {
     const viewed = prioritized.filter((a) => typeof a.views === "number" && a.views > 0);
     if (viewed.length >= 3) {
@@ -105,7 +119,7 @@ export default async function HomePage() {
     .slice(0, 4);
   spotlightFour.forEach((s) => used.add(s.id));
 
-  // Band 5: Red-Carpet Photo Lookbook (1 Hero + 4 Gallery Tiles)
+  // Band 5: Red-Carpet Photo Lookbook
   const lookbookPool = (() => {
     const photoTagged = prioritized.filter(
       (a) => a.category === "photostory" || (a.photos && a.photos.length > 0)
@@ -132,32 +146,36 @@ export default async function HomePage() {
             <NewsState emptyText="বিনোদন বিভাগে এখনো কোনো সংবাদ প্রকাশিত হয়নি।" />
           )}
 
-          {/* BAND 1: VARIETY × VANITY FAIR SHOWBIZ HERO */}
+          {/* BAND 1: VIBRANT 3-COLUMN ENTERTAINMENT HERO */}
           {prioritized.length > 0 && (
             <section aria-label="প্রধান বিনোদন ও কভার স্টোরি">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Left 3 Cols: Fast-Twitch Latest Entertainment Wire (shown when enough stories exist) */}
+                {/* Left 3 Cols: Fast-Twitch Colorful Entertainment Wire */}
                 {hasWireColumn && (
-                  <div className="lg:col-span-3 order-2 lg:order-1">
-                    <div className="border-t-2 border-t-[#C8102E] pt-2.5 pb-2 mb-3 flex items-center justify-between">
-                      <h2 className="font-display-bn text-lg font-black text-[#0d0d12] dark:text-white">
-                        সর্বশেষ ওয়্যার
-                      </h2>
-                      <Link
-                        href="/archive"
-                        className="text-[11px] font-extrabold text-[#C8102E] hover:underline"
-                      >
-                        সব →
-                      </Link>
-                    </div>
-                    <div className="divide-y divide-[#e6e1d8] dark:divide-[#1f2640]">
-                      {latestWire.map((story) => (
-                        <EditorialStory
-                          key={story.id}
-                          story={story}
-                          variant="wire"
-                        />
-                      ))}
+                  <div className="lg:col-span-3 order-2 lg:order-1 rounded-2xl border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] overflow-hidden shadow-2xs">
+                    <div className="h-1 w-full bg-gradient-to-r from-[#E11D48] via-[#7C3AED] to-[#0A4DA2]" />
+                    <div className="p-4">
+                      <div className="pb-2.5 mb-3 border-b border-[#eee9e0] dark:border-[#1f2640] flex items-center justify-between">
+                        <h2 className="inline-flex items-center gap-1.5 font-display-bn text-lg font-black text-[#0d0d12] dark:text-white">
+                          <Flame className="h-4 w-4 text-[#E11D48]" />
+                          সর্বশেষ ওয়্যার
+                        </h2>
+                        <Link
+                          href="/archive"
+                          className="text-[11px] font-extrabold text-[#E11D48] hover:underline"
+                        >
+                          সব →
+                        </Link>
+                      </div>
+                      <div className="divide-y divide-[#eee9e0] dark:divide-[#1f2640]">
+                        {latestWire.map((story) => (
+                          <EditorialStory
+                            key={story.id}
+                            story={story}
+                            variant="wire"
+                          />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -187,7 +205,7 @@ export default async function HomePage() {
                   )}
                 </div>
 
-                {/* Right Rail: আলোচিত বিনোদন Ranked Rail + Sidebar Ad */}
+                {/* Right Rail: Vibrant Gradient আলোচিত বিনোদন Ranked Rail + Sidebar Ad */}
                 <aside
                   className={`${
                     hasWireColumn
@@ -195,38 +213,47 @@ export default async function HomePage() {
                       : "lg:col-span-4 order-2"
                   } space-y-5`}
                 >
-                  <div className="rounded-xl border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] p-4 shadow-2xs">
-                    <div className="flex items-center gap-1.5 border-b border-[#e6e1d8] dark:border-[#1f2640] pb-2.5 mb-2">
-                      <Sparkles className="h-4 w-4 text-[#C9971A]" />
-                      <h2 className="font-display-bn text-lg font-black text-[#0d0d12] dark:text-white">
+                  <div className="rounded-2xl border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] overflow-hidden shadow-sm">
+                    <div className="bg-gradient-to-r from-[#0A4DA2] via-[#7C3AED] to-[#E11D48] px-4 py-3 flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-[#F5B731]" />
+                      <h2 className="font-display-bn text-lg font-black text-white leading-none">
                         আলোচিত বিনোদন
                       </h2>
                     </div>
 
-                    <ol className="divide-y divide-[#eee9e0] dark:divide-[#1f2640]">
-                      {trendingFive.map((story, idx) => (
-                        <li key={story.id} className="py-3 first:pt-1.5 last:pb-0">
-                          <Link
-                            href={`/news/${encodeURIComponent(story.id)}`}
-                            className="group flex items-start gap-3"
-                          >
-                            <span className="font-display-bn text-2xl font-black leading-none text-[#C9971A] group-hover:text-[#C8102E] transition-colors shrink-0 w-7">
-                              ০{toBanglaDigits(idx + 1)}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <span className="block text-[10.5px] font-bold text-[#0A4DA2] dark:text-[#60a5fa]">
-                                {categoryDisplayName(
-                                  story.category,
-                                  story.categoryLabel
-                                )}
+                    <ol className="p-4 divide-y divide-[#eee9e0] dark:divide-[#1f2640]">
+                      {trendingFive.map((story, idx) => {
+                        const pillar = getPillar(story.category);
+                        return (
+                          <li key={story.id} className="py-3 first:pt-0.5 last:pb-0">
+                            <Link
+                              href={`/news/${encodeURIComponent(story.id)}`}
+                              className="group flex items-start gap-3"
+                            >
+                              <span
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display-bn text-sm font-black text-white shadow-xs group-hover:scale-105 transition-transform"
+                                style={{ background: pillar.gradient }}
+                              >
+                                ০{toBanglaDigits(idx + 1)}
                               </span>
-                              <h3 className="mt-0.5 font-display-bn text-[14.5px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#0A4DA2] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
-                                {story.title}
-                              </h3>
-                            </div>
-                          </Link>
-                        </li>
-                      ))}
+                              <div className="min-w-0 flex-1">
+                                <span
+                                  className="block text-[10.5px] font-extrabold"
+                                  style={{ color: pillar.accent }}
+                                >
+                                  {categoryDisplayName(
+                                    story.category,
+                                    story.categoryLabel
+                                  )}
+                                </span>
+                                <h3 className="mt-0.5 font-display-bn text-[14.5px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#7C3AED] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
+                                  {story.title}
+                                </h3>
+                              </div>
+                            </Link>
+                          </li>
+                        );
+                      })}
                     </ol>
                   </div>
 
@@ -236,13 +263,17 @@ export default async function HomePage() {
             </section>
           )}
 
-          {/* BAND 2: GLOSSY 4-COLUMN SPOTLIGHT STRIP */}
+          {/* BAND 2: VIBRANT AURORA 4-COLUMN SPOTLIGHT SHOWCASE */}
           {spotlightFour.length > 0 && (
-            <section aria-label="স্পটলাইট" className="mt-12">
+            <section
+              aria-label="স্পটলাইট"
+              className="btimes-spotlight-band mt-12 rounded-2xl border border-[#ec4899]/20 dark:border-[#7C3AED]/30 p-5 sm:p-6 shadow-xs"
+            >
               <MagazineSectionHeader
                 title="স্পটলাইট ও বিশেষ ফিচার"
                 subtitle="Spotlight"
                 href="/archive"
+                slug="bollywood"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {spotlightFour.map((story) => (
@@ -253,10 +284,10 @@ export default async function HomePage() {
           )}
         </div>
 
-        {/* BAND 3: FULL-BLEED DARK CINEMA THEATER (ROLLING STONE × NETFLIX STAGE) */}
+        {/* BAND 3: FULL-BLEED VIBRANT CINEMA THEATER STAGE */}
         {prioritized.length > 0 && <CinemaTheaterBand articles={prioritized} />}
 
-        {/* BAND 4: ENTERTAINMENT-ONLY CATEGORY VERTICALS */}
+        {/* BAND 4: COLOR-CODED ENTERTAINMENT CATEGORY VERTICALS */}
         {orderedCategories.length > 0 && (
           <div className="site-container space-y-12">
             {orderedCategories.slice(0, 6).map((cat, idx) => {
@@ -272,6 +303,7 @@ export default async function HomePage() {
                       title={cat.name}
                       subtitle="Entertainment Desk"
                       href={href}
+                      slug={cat.slug}
                     />
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                       <div className="lg:col-span-6">
@@ -293,6 +325,7 @@ export default async function HomePage() {
                     title={cat.name}
                     subtitle="Showbiz"
                     href={href}
+                    slug={cat.slug}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {list.slice(0, 3).map((story) => (
@@ -303,38 +336,59 @@ export default async function HomePage() {
               );
             })}
 
-            {/* Additional Showbiz Desks (Compact 2-Column Editorial Pairs) */}
+            {/* Additional Color-Themed Showbiz Special Desks (Paired 2-Column Cards) */}
             {orderedCategories.length > 6 && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-2">
                 {orderedCategories.slice(6, 14).map((cat) => {
                   const list = (byCategory.get(cat.slug) || []).slice(0, 3);
                   if (!list.length) return null;
                   const href = `/category/${encodeURIComponent(cat.slug)}`;
+                  const pillar = getPillar(cat.slug);
                   const [lead, ...rest] = list;
                   return (
                     <section
                       key={cat.slug}
                       aria-label={cat.name}
-                      className="rounded-xl border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] p-5 shadow-2xs"
+                      className="rounded-2xl overflow-hidden border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] shadow-xs"
                     >
-                      <MagazineSectionHeader
-                        title={cat.name}
-                        subtitle="Special Desk"
-                        href={href}
+                      <div
+                        className="h-1.5 w-full"
+                        style={{ background: pillar.gradient }}
                       />
-                      <div className="space-y-4">
-                        <EditorialStory story={lead} summary />
-                        {rest.length > 0 && (
-                          <div className="divide-y divide-[#eee9e0] dark:divide-[#1f2640] border-t border-[#eee9e0] dark:border-[#1f2640] pt-1">
-                            {rest.map((story) => (
-                              <EditorialStory
-                                key={story.id}
-                                story={story}
-                                variant="wire"
-                              />
-                            ))}
+                      <div className="p-5">
+                        <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#eee9e0] dark:border-[#1f2640]">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="inline-block h-3 w-3 rounded-full"
+                              style={{ background: pillar.gradient }}
+                            />
+                            <h2 className="font-display-bn text-2xl font-black text-[#0d0d12] dark:text-white leading-none">
+                              {cat.name}
+                            </h2>
                           </div>
-                        )}
+                          <Link
+                            href={href}
+                            style={{ color: pillar.accent }}
+                            className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline"
+                          >
+                            <span>সব দেখুন</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                        <div className="space-y-4">
+                          <EditorialStory story={lead} summary />
+                          {rest.length > 0 && (
+                            <div className="divide-y divide-[#eee9e0] dark:divide-[#1f2640] border-t border-[#eee9e0] dark:border-[#1f2640] pt-1">
+                              {rest.map((story) => (
+                                <EditorialStory
+                                  key={story.id}
+                                  story={story}
+                                  variant="wire"
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </section>
                   );
@@ -342,18 +396,34 @@ export default async function HomePage() {
               </div>
             )}
 
-            {/* BAND 5: RED-CARPET PHOTO LOOKBOOK */}
+            {/* BAND 5: VELVET GALA RED-CARPET PHOTO LOOKBOOK */}
             {lookbookPool.length >= 2 && (
-              <section aria-label="রেড-কার্পেট ফটো লুকবুক" className="pt-2">
-                <MagazineSectionHeader
-                  title="রেড-কার্পেট ফটো লুকবুক"
-                  subtitle="Photo Lookbook"
-                  href="/photostory"
-                />
+              <section
+                aria-label="রেড-কার্পেট ফটো লুকবুক"
+                className="btimes-gala-lookbook rounded-2xl p-6 sm:p-8 text-white shadow-xl border border-white/10"
+              >
+                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-white/15">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D48] px-3 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-white shadow">
+                      <Camera className="h-3 w-3" /> Photo Lookbook
+                    </span>
+                    <h2 className="mt-2 font-display-bn text-2xl sm:text-3xl font-black text-white leading-none">
+                      রেড-কার্পেট ফটো লুকবুক
+                    </h2>
+                  </div>
+                  <Link
+                    href="/photostory"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-[#F5B731] hover:text-[#070913] border border-white/20 px-4 py-1.5 text-xs font-extrabold text-white transition-colors"
+                  >
+                    <span>সব গ্যালারি</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                   <Link
                     href={`/news/${encodeURIComponent(lookbookPool[0].id)}`}
-                    className="group lg:col-span-7 relative rounded-xl overflow-hidden border border-[#e6e1d8] dark:border-[#1f2640] bg-[#070913] block min-h-[280px]"
+                    className="group lg:col-span-7 relative rounded-xl overflow-hidden border border-white/15 bg-black block min-h-[280px]"
                   >
                     <img
                       src={lookbookPool[0].image || BRAND.ogImagePath}
@@ -362,9 +432,9 @@ export default async function HomePage() {
                       height={650}
                       className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#070913]/90 via-[#070913]/25 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#090b1d]/95 via-[#090b1d]/30 to-transparent" />
                     <div className="absolute left-5 right-5 bottom-5">
-                      <span className="inline-flex items-center gap-1 rounded-xs bg-[#F5B731] px-2.5 py-0.5 text-[11px] font-extrabold text-[#070913]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D48] px-3 py-0.5 text-[11px] font-extrabold text-white shadow">
                         <Camera className="h-3 w-3" /> ফটো গ্যালারি
                       </span>
                       <h3 className="mt-2 font-display-bn text-xl sm:text-2xl font-black text-white group-hover:text-[#F5B731] transition-colors line-clamp-2">
@@ -375,7 +445,11 @@ export default async function HomePage() {
 
                   <div className="lg:col-span-5 grid grid-cols-2 gap-4">
                     {lookbookPool.slice(1, 5).map((story) => (
-                      <EditorialStory key={story.id} story={story} />
+                      <EditorialStory
+                        key={story.id}
+                        story={story}
+                        variant="cinema"
+                      />
                     ))}
                   </div>
                 </div>

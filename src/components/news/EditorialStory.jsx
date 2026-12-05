@@ -48,31 +48,38 @@ export default function EditorialStory({
   const timeText =
     formatRelativeBanglaTime(story.publishedISO) || story.publishedAt;
 
-  // 1. Variety / Vanity Fair Dominant Cover Feature
+  // 1. Vibrant Vanity Fair / Rolling Stone Dominant Cover Feature
   if (variant === "cover") {
     return (
-      <article className="group rounded-xl overflow-hidden border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] shadow-xs hover:shadow-md transition-shadow">
+      <article className="group rounded-2xl overflow-hidden border border-[#e6e1d8] dark:border-[#242c47] bg-white dark:bg-[#101424] shadow-sm hover:shadow-xl transition-all">
+        <div
+          className="h-1 w-full"
+          style={{ background: pillar.gradient }}
+        />
         <Link href={href} className="block">
           <div className="relative overflow-hidden">
             <StoryThumb src={story.image} alt={story.title} priority={priority} />
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#070913]/90 via-[#070913]/35 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#090b1d]/90 via-[#090b1d]/35 to-transparent" />
             <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-xs bg-[#C8102E] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow">
+              <span className="rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
                 কভার স্টোরি
               </span>
-              <span className="rounded-xs bg-[#070913]/85 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-[#F5B731] border border-[#F5B731]/30">
+              <span
+                className="rounded-full px-3 py-1 text-[11px] font-extrabold text-white shadow-md"
+                style={{ background: pillar.gradient }}
+              >
                 {displayCategory}
               </span>
             </div>
             {(story.videoUrl || story.audioUrl) && (
               <div className="absolute right-4 bottom-3.5 flex items-center gap-1.5">
                 {story.videoUrl && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#C8102E] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] px-2.5 py-1 text-[11px] font-bold text-white shadow">
                     <Play className="h-3 w-3 fill-current" /> ভিডিও
                   </span>
                 )}
                 {story.audioUrl && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0A4DA2] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#0A4DA2] to-[#7C3AED] px-2.5 py-1 text-[11px] font-bold text-white shadow">
                     <Headphones className="h-3 w-3" /> অডিও
                   </span>
                 )}
@@ -80,8 +87,8 @@ export default function EditorialStory({
             )}
           </div>
 
-          <div className="p-5 sm:p-6 text-center">
-            <h2 className="font-display-bn text-2xl sm:text-[31px] font-black leading-[1.24] text-[#0d0d12] dark:text-white group-hover:text-[#0A4DA2] dark:group-hover:text-[#F5B731] transition-colors">
+          <div className="p-5 sm:p-6 text-center bg-gradient-to-b from-white to-[#fffaf7] dark:from-[#101424] dark:to-[#13172e]">
+            <h2 className="font-display-bn text-2xl sm:text-[31px] font-black leading-[1.24] text-[#0d0d12] dark:text-white group-hover:text-[#E11D48] dark:group-hover:text-[#F5B731] transition-colors">
               {story.title}
             </h2>
             {summary && story.subtitle && (
@@ -98,7 +105,7 @@ export default function EditorialStory({
               {story.author && timeText && <span>•</span>}
               {timeText && (
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5 text-[#C9971A]" />
+                  <Clock className="h-3.5 w-3.5 text-[#E11D48]" />
                   {timeText}
                 </span>
               )}
@@ -109,15 +116,15 @@ export default function EditorialStory({
     );
   }
 
-  // 2. Variety Left Fast-Twitch Showbiz Wire Item
+  // 2. Colorful Showbiz Wire Item
   if (variant === "wire") {
     return (
       <article className="group py-3 first:pt-0 last:pb-0">
         <Link href={href} className="block">
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span
-              className="font-extrabold uppercase tracking-wide"
-              style={{ color: pillar.accent }}
+              className="inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-2xs"
+              style={{ background: pillar.gradient }}
             >
               {displayCategory}
             </span>
@@ -127,7 +134,7 @@ export default function EditorialStory({
               </span>
             )}
           </div>
-          <h3 className="mt-1 font-display-bn text-[15px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#0A4DA2] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
+          <h3 className="mt-1.5 font-display-bn text-[15px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#7C3AED] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
             {story.title}
           </h3>
         </Link>
@@ -135,23 +142,28 @@ export default function EditorialStory({
     );
   }
 
-  // 3. Dark Cinema Theater Card
+  // 3. Dark Cinema Theater / Gala Card
   if (variant === "cinema") {
     return (
-      <article className="group rounded-lg overflow-hidden border border-white/10 bg-[#101424] hover:border-[#F5B731]/60 transition-all">
+      <article className="group rounded-xl overflow-hidden border border-white/15 bg-[#121029]/90 hover:border-[#F5B731]/70 transition-all shadow-md">
         <Link href={href} className="block">
           <div className="relative overflow-hidden">
             <StoryThumb src={story.image} alt={story.title} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-            <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#C8102E] text-white shadow-lg group-hover:scale-110 transition-transform">
-              <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
-            </span>
-          </div>
-          <div className="p-3.5">
-            <span className="text-[11px] font-extrabold text-[#F5B731]">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+            <span
+              className="absolute left-2.5 bottom-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow"
+              style={{ background: pillar.gradient }}
+            >
               {displayCategory}
             </span>
-            <h3 className="mt-1 font-display-bn text-[15px] font-bold leading-snug text-white group-hover:text-[#F5B731] line-clamp-2 transition-colors">
+            {story.videoUrl && (
+              <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] text-white shadow-lg group-hover:scale-110 transition-transform">
+                <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+              </span>
+            )}
+          </div>
+          <div className="p-3.5">
+            <h3 className="font-display-bn text-[15px] font-bold leading-snug text-white group-hover:text-[#F5B731] line-clamp-2 transition-colors">
               {story.title}
             </h3>
           </div>
@@ -165,17 +177,17 @@ export default function EditorialStory({
     return (
       <article className="group py-3 first:pt-0 last:pb-0">
         <Link href={href} className="flex items-start gap-3">
-          <div className="w-28 sm:w-32 shrink-0 overflow-hidden rounded-md">
+          <div className="w-28 sm:w-32 shrink-0 overflow-hidden rounded-lg">
             <StoryThumb src={story.image} alt={story.title} />
           </div>
           <div className="min-w-0 flex-1">
             <span
-              className="text-[11px] font-extrabold"
-              style={{ color: pillar.accent }}
+              className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold text-white"
+              style={{ background: pillar.gradient }}
             >
               {displayCategory}
             </span>
-            <h3 className="mt-0.5 font-display-bn text-[15px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#0A4DA2] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
+            <h3 className="mt-1 font-display-bn text-[15px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#7C3AED] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
               {story.title}
             </h3>
             {timeText && (
@@ -195,7 +207,7 @@ export default function EditorialStory({
     return (
       <article className="group py-2.5 first:pt-0 last:pb-0">
         <Link href={href} className="block">
-          <h3 className="font-display-bn text-[14.5px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#0A4DA2] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
+          <h3 className="font-display-bn text-[14.5px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#7C3AED] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
             {story.title}
           </h3>
           {timeText && (
@@ -208,27 +220,28 @@ export default function EditorialStory({
     );
   }
 
-  // 6. Default Glossy Entertainment Magazine Card
+  // 6. Default Vibrant Glossy Entertainment Card
   return (
-    <article className="group flex flex-col rounded-lg overflow-hidden border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] hover:shadow-md transition-all">
+    <article className="group flex flex-col rounded-xl overflow-hidden border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
       <Link href={href} className="flex flex-col flex-1">
         <div className="relative overflow-hidden">
           <StoryThumb src={story.image} alt={story.title} priority={priority} />
+          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/65 to-transparent" />
+          <span
+            className="absolute left-2.5 bottom-2.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-white shadow-sm"
+            style={{ background: pillar.gradient }}
+          >
+            {displayCategory}
+          </span>
           {story.videoUrl && (
-            <span className="absolute right-2.5 bottom-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#C8102E] text-white shadow">
+            <span className="absolute right-2.5 bottom-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] text-white shadow">
               <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
             </span>
           )}
         </div>
         <div className="p-3.5 flex-1 flex flex-col justify-between">
           <div>
-            <span
-              className="text-[11px] font-extrabold uppercase tracking-wide"
-              style={{ color: pillar.accent }}
-            >
-              {displayCategory}
-            </span>
-            <h3 className="mt-1 font-display-bn text-[15.5px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#0A4DA2] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
+            <h3 className="font-display-bn text-[15.5px] font-bold leading-snug text-[#0d0d12] dark:text-slate-100 group-hover:text-[#E11D48] dark:group-hover:text-[#F5B731] line-clamp-2 transition-colors">
               {story.title}
             </h3>
             {summary && story.subtitle && (
@@ -239,7 +252,7 @@ export default function EditorialStory({
           </div>
           {timeText && (
             <p className="mt-2.5 flex items-center gap-1 text-[11px] text-[#71717a] dark:text-slate-400">
-              <Clock className="h-3 w-3 text-[#C9971A]" />
+              <Clock className="h-3 w-3" style={{ color: pillar.accent }} />
               <span>{timeText}</span>
             </p>
           )}

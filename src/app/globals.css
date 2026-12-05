@@ -123,7 +123,7 @@
   padding-right: 1rem;
 }
 
-/* Vanity Fair / THR Editorial Section Divider */
+/* Vanity Fair / Colorful Entertainment Section Divider */
 .btimes-sec-head {
   display: flex;
   align-items: flex-end;
@@ -131,22 +131,76 @@
   gap: 1rem;
   padding-top: 0.75rem;
   padding-bottom: 0.65rem;
-  border-top: 2px solid var(--ink);
+  border-top: 3px solid var(--sec-accent, #e11d48);
   border-bottom: 1px solid var(--rule);
   margin-bottom: 1.25rem;
 }
 
 .dark .btimes-sec-head {
-  border-top-color: var(--bt-gold);
+  border-top-color: var(--sec-accent, var(--bt-gold));
 }
 
-/* Full-Bleed Dark Cinema Theater Stage (Rolling Stone / Netflix Feel) */
+/* Vibrant Prismatic Entertainment Top Accent Spectrum */
+.btimes-spectrum-bar {
+  background: linear-gradient(
+    90deg,
+    #0a4da2 0%,
+    #7c3aed 26%,
+    #e11d48 52%,
+    #f97316 76%,
+    #f5b731 100%
+  );
+}
+
+/* Luminous Masthead Aurora Wash */
+.btimes-masthead-aurora {
+  background:
+    radial-gradient(45% 120% at 12% 0%, rgba(225, 29, 72, 0.085), transparent 70%),
+    radial-gradient(45% 120% at 88% 0%, rgba(10, 77, 162, 0.095), transparent 70%),
+    radial-gradient(50% 100% at 50% 100%, rgba(245, 183, 49, 0.09), transparent 70%),
+    #faf8f5;
+}
+
+.dark .btimes-masthead-aurora {
+  background:
+    radial-gradient(45% 120% at 12% 0%, rgba(225, 29, 72, 0.16), transparent 70%),
+    radial-gradient(45% 120% at 88% 0%, rgba(37, 99, 235, 0.2), transparent 70%),
+    radial-gradient(50% 100% at 50% 100%, rgba(124, 58, 237, 0.14), transparent 70%),
+    #070913;
+}
+
+/* Colorful Editorial Spotlight Showcase Surface */
+.btimes-spotlight-band {
+  background:
+    radial-gradient(42% 85% at 8% 12%, rgba(236, 72, 153, 0.11), transparent 70%),
+    radial-gradient(42% 85% at 92% 18%, rgba(59, 130, 246, 0.11), transparent 70%),
+    radial-gradient(45% 75% at 50% 100%, rgba(245, 158, 11, 0.1), transparent 70%),
+    linear-gradient(135deg, #fff5f8 0%, #f8f5ff 50%, #f2f7ff 100%);
+}
+
+.dark .btimes-spotlight-band {
+  background:
+    radial-gradient(42% 85% at 8% 12%, rgba(236, 72, 153, 0.16), transparent 70%),
+    radial-gradient(42% 85% at 92% 18%, rgba(37, 99, 235, 0.18), transparent 70%),
+    linear-gradient(135deg, #130b24 0%, #0d1228 55%, #160c22 100%);
+}
+
+/* Full-Bleed Vibrant Cinema Theater Stage (Rolling Stone / Gala Feel) */
 .btimes-cinema-stage {
   background:
-    radial-gradient(60% 70% at 15% 15%, rgba(10, 77, 162, 0.28), transparent 65%),
-    radial-gradient(50% 60% at 88% 20%, rgba(201, 151, 26, 0.16), transparent 60%),
-    radial-gradient(45% 55% at 50% 100%, rgba(200, 16, 46, 0.14), transparent 60%),
-    #070913;
+    radial-gradient(55% 70% at 12% 15%, rgba(29, 111, 232, 0.34), transparent 65%),
+    radial-gradient(50% 65% at 86% 18%, rgba(219, 39, 119, 0.28), transparent 60%),
+    radial-gradient(48% 60% at 50% 100%, rgba(245, 158, 11, 0.22), transparent 62%),
+    linear-gradient(180deg, #090b1d 0%, #120926 55%, #070913 100%);
+}
+
+/* Velvet Plum-Gold Red Carpet Photo Lookbook Showcase */
+.btimes-gala-lookbook {
+  background:
+    radial-gradient(50% 80% at 10% 10%, rgba(225, 29, 72, 0.28), transparent 65%),
+    radial-gradient(50% 80% at 90% 15%, rgba(124, 58, 237, 0.28), transparent 65%),
+    radial-gradient(45% 70% at 50% 100%, rgba(245, 183, 49, 0.18), transparent 65%),
+    linear-gradient(135deg, #140924 0%, #240a2b 50%, #0b1633 100%);
 }
 
 /* Audio Progress Slider */

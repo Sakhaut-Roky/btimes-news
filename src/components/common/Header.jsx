@@ -29,6 +29,7 @@ import {
   SITE_URL,
   categoryDisplayName,
   formatUtilityDate,
+  getPillar,
 } from "@/lib/brand";
 import { buildMenuRows, sortArticlesEntertainmentFirst } from "@/lib/sections";
 
@@ -89,14 +90,17 @@ export default function Header({ showTicker = true }) {
 
   return (
     <header className="w-full bg-[#FAF8F5] dark:bg-[#070913]">
-      {/* Slim Obsidian Top Wire & Controls Bar (Variety / THR Style) */}
-      <div className="bg-[#070913] text-white border-b border-white/10">
+      {/* Vibrant 5-Stop Entertainment Spectrum Top Rule */}
+      <div className="btimes-spectrum-bar h-[3px] w-full" />
+
+      {/* Vibrant Midnight-Plum Top Breaking Showbiz Wire Bar */}
+      <div className="bg-gradient-to-r from-[#0a102b] via-[#190e38] to-[#260c2e] text-white border-b border-white/10">
         <div className="site-container flex items-center justify-between gap-3 py-2 text-xs">
           {/* Live Breaking Showbiz Wire */}
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             {showTicker && currentTicker ? (
               <>
-                <span className="inline-flex items-center gap-1.5 shrink-0 rounded-xs bg-[#C8102E] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1.5 shrink-0 rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-white shadow-xs">
                   <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                   শোবিজ ওয়্যার
                 </span>
@@ -118,7 +122,7 @@ export default function Header({ showTicker = true }) {
                             tickerStories.length
                         )
                       }
-                      className="p-0.5 text-slate-400 hover:text-[#F5B731] transition-colors"
+                      className="p-0.5 text-slate-300 hover:text-[#F5B731] transition-colors"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
@@ -128,7 +132,7 @@ export default function Header({ showTicker = true }) {
                       onClick={() =>
                         setTickerIdx((i) => (i + 1) % tickerStories.length)
                       }
-                      className="p-0.5 text-slate-400 hover:text-[#F5B731] transition-colors"
+                      className="p-0.5 text-slate-300 hover:text-[#F5B731] transition-colors"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
@@ -142,14 +146,14 @@ export default function Header({ showTicker = true }) {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <span className="hidden lg:inline text-[11px] text-slate-400">
+            <span className="hidden lg:inline text-[11px] text-slate-300/90">
               {formattedDate}
             </span>
             <Link
               href="/admin/login"
-              className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 hover:border-[#F5B731] hover:text-[#F5B731] px-2.5 py-0.5 text-[11px] font-bold transition-colors"
+              className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 hover:border-[#F5B731] hover:text-[#F5B731] px-2.5 py-0.5 text-[11px] font-bold transition-colors"
             >
-              <ShieldCheck className="h-3 w-3" />
+              <ShieldCheck className="h-3 w-3 text-[#F5B731]" />
               <span className="hidden sm:inline">এডিটরিয়াল ডেস্ক</span>
               <span className="sm:hidden">ডেস্ক</span>
             </Link>
@@ -157,19 +161,19 @@ export default function Header({ showTicker = true }) {
               type="button"
               onClick={toggleTheme}
               aria-label="থিম পরিবর্তন করুন"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-[#F5B731] transition-colors"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 hover:border-[#F5B731] transition-colors"
             >
               {theme === "dark" ? (
                 <Sun className="h-3.5 w-3.5 text-[#F5B731]" />
               ) : (
-                <Moon className="h-3.5 w-3.5 text-slate-200" />
+                <Moon className="h-3.5 w-3.5 text-slate-100" />
               )}
             </button>
             <button
               type="button"
               onClick={() => setSearchOpen((o) => !o)}
               aria-label="সংবাদ খুঁজুন"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-[#F5B731] hover:text-[#F5B731] transition-colors"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 hover:border-[#F5B731] hover:text-[#F5B731] transition-colors"
             >
               <Search className="h-3.5 w-3.5" />
             </button>
@@ -177,8 +181,8 @@ export default function Header({ showTicker = true }) {
         </div>
       </div>
 
-      {/* Centered Vanity Fair / Luxury Magazine Masthead */}
-      <div className="border-b border-[#e6e1d8] dark:border-[#1f2640]">
+      {/* Centered Colorful Aurora Entertainment Masthead */}
+      <div className="btimes-masthead-aurora border-b border-[#e6e1d8] dark:border-[#1f2640]">
         <div className="site-container py-4 sm:py-5 flex items-center justify-between gap-4">
           {/* Left Menu Trigger */}
           <div className="flex items-center gap-2">
@@ -186,14 +190,14 @@ export default function Header({ showTicker = true }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="সব সংবাদের বিভাগ খুলুন"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6d0c4] dark:border-[#242c47] bg-white dark:bg-[#101424] px-3.5 py-1.5 text-xs font-extrabold text-[#0d0d12] dark:text-slate-100 hover:border-[#0A4DA2] hover:text-[#0A4DA2] dark:hover:border-[#F5B731] dark:hover:text-[#F5B731] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/30 dark:border-[#7C3AED]/50 bg-white/90 dark:bg-[#101424] px-3.5 py-1.5 text-xs font-extrabold text-[#0d0d12] dark:text-slate-100 hover:bg-gradient-to-r hover:from-[#0A4DA2] hover:to-[#7C3AED] hover:text-white hover:border-transparent transition-all shadow-2xs"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4 text-[#7C3AED] group-hover:text-white" />
               <span>বিভাগ</span>
             </button>
           </div>
 
-          {/* Center Official Circular btimes Emblem + Luxury Magazine Lockup */}
+          {/* Center Official Circular btimes Emblem + Vibrant Gradient Lockup */}
           <Link
             href="/"
             className="inline-flex flex-col items-center text-center group"
@@ -202,36 +206,36 @@ export default function Header({ showTicker = true }) {
               <img
                 src={BRAND.logoPath}
                 alt={`${BRAND.name} (${BRAND.banglaName})`}
-                className="h-12 w-12 sm:h-16 sm:w-16 object-contain drop-shadow-[0_4px_14px_rgba(10,77,162,0.35)] group-hover:scale-105 transition-transform duration-300"
+                className="h-12 w-12 sm:h-16 sm:w-16 object-contain drop-shadow-[0_6px_18px_rgba(124,58,237,0.35)] group-hover:scale-105 transition-transform duration-300"
               />
               <div className="text-left">
                 <span className="block font-display-bn text-2xl sm:text-4xl font-black tracking-tight leading-none text-[#0d0d12] dark:text-white">
-                  <span className="text-[#0A4DA2] dark:text-[#3b82f6]">b</span>
+                  <span className="text-[#0A4DA2] dark:text-[#38bdf8]">b</span>
                   <span>times</span>
-                  <span className="ml-2 text-base sm:text-xl font-extrabold text-[#C8102E]">
+                  <span className="ml-2 text-base sm:text-xl font-black bg-gradient-to-r from-[#E11D48] via-[#C026D3] to-[#EA580C] bg-clip-text text-transparent">
                     বিটাইমস
                   </span>
                 </span>
-                <span className="mt-1 hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-[#8a6a12] dark:text-[#F5B731]">
-                  <Sparkles className="h-3 w-3" />
+                <span className="mt-1 hidden sm:inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.1em] text-[#7C3AED] dark:text-[#F5B731]">
+                  <Sparkles className="h-3 w-3 text-[#E11D48] dark:text-[#F5B731]" />
                   {BRAND.tagline}
                 </span>
               </div>
             </div>
           </Link>
 
-          {/* Right Quick Links & Socials */}
+          {/* Right Vibrant Gradient Quick Links */}
           <div className="hidden md:flex items-center gap-2">
             <Link
               href="/tube"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E] hover:bg-[#9e0b23] px-3 py-1.5 text-xs font-extrabold text-white transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] hover:brightness-110 px-3.5 py-1.5 text-xs font-extrabold text-white transition-all shadow-sm"
             >
               <Film className="h-3.5 w-3.5" />
               <span>ভিডিও</span>
             </Link>
             <Link
               href="/photostory"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6d0c4] dark:border-[#242c47] bg-white dark:bg-[#101424] px-3 py-1.5 text-xs font-bold text-[#0d0d12] dark:text-slate-100 hover:border-[#C9971A] hover:text-[#C9971A] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0A4DA2] to-[#7C3AED] hover:brightness-110 px-3.5 py-1.5 text-xs font-extrabold text-white transition-all shadow-sm"
             >
               <Camera className="h-3.5 w-3.5" />
               <span>ছবি</span>
@@ -241,7 +245,7 @@ export default function Header({ showTicker = true }) {
             <Link
               href="/tube"
               aria-label="ভিডিও থিয়েটার"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#C8102E] text-white"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] text-white shadow-sm"
             >
               <Film className="h-4 w-4" />
             </Link>
@@ -249,18 +253,18 @@ export default function Header({ showTicker = true }) {
         </div>
       </div>
 
-      {/* Sticky Editorial Category Bar (Clean Vanity Fair Underlines) */}
+      {/* Sticky 2-Tier Colorful Editorial Category Bar */}
       <nav
         aria-label="মূল বিভাগসমূহ"
-        className="sticky top-0 z-40 border-b border-[#e6e1d8] dark:border-[#1f2640] bg-[#FAF8F5]/95 dark:bg-[#070913]/95 backdrop-blur-md"
+        className="sticky top-0 z-40 border-b border-[#e6e1d8] dark:border-[#1f2640] bg-white/95 dark:bg-[#070913]/95 backdrop-blur-md shadow-[0_2px_10px_rgba(124,58,237,0.05)]"
       >
-        <div className="site-container flex items-center justify-start md:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        <div className="site-container flex items-center justify-start md:justify-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
           <Link
             href="/"
-            className={`shrink-0 px-3 py-3 text-[13.5px] font-extrabold border-b-2 transition-colors ${
+            className={`shrink-0 px-3 py-3 text-[13.5px] font-extrabold border-b-[3px] transition-colors ${
               pathname === "/"
-                ? "border-[#C8102E] text-[#C8102E]"
-                : "border-transparent text-[#0d0d12] dark:text-slate-200 hover:text-[#0A4DA2] dark:hover:text-[#F5B731]"
+                ? "border-[#E11D48] text-[#E11D48]"
+                : "border-transparent text-[#0d0d12] dark:text-slate-200 hover:text-[#E11D48]"
             }`}
           >
             প্রচ্ছদ
@@ -269,40 +273,60 @@ export default function Header({ showTicker = true }) {
           {primary.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const pillar = getPillar(item.slug);
             return (
               <Link
                 key={item.slug}
                 href={item.href}
-                className={`shrink-0 px-3 py-3 text-[13.5px] font-bold border-b-2 transition-colors ${
+                style={
                   isActive
-                    ? "border-[#C8102E] text-[#C8102E]"
+                    ? { borderBottomColor: pillar.accent, color: pillar.accent }
+                    : undefined
+                }
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-3 text-[13.5px] font-bold border-b-[3px] transition-colors ${
+                  isActive
+                    ? ""
                     : "border-transparent text-[#27272a] dark:text-slate-200 hover:text-[#0A4DA2] dark:hover:text-[#F5B731]"
                 }`}
               >
-                {item.label}
+                <span
+                  className="h-1.5 w-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: pillar.accent }}
+                />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </div>
 
-        {/* Secondary Compact Entertainment Sub-Desks Strip */}
+        {/* Secondary Compact Colorful Sub-Desks Strip */}
         {secondary.length > 0 && (
-          <div className="border-t border-[#eee9e0] dark:border-[#182038] bg-[#f4f1ea]/80 dark:bg-[#0b0f1e]/95">
-            <div className="site-container flex items-center justify-start md:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1.5">
+          <div className="border-t border-[#eee9e0] dark:border-[#182038] bg-gradient-to-r from-[#fff5f7] via-[#f8f5ff] to-[#f0f7ff] dark:from-[#0c0e22] dark:via-[#130d26] dark:to-[#0a1328]">
+            <div className="site-container flex items-center justify-start md:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1.5">
               {secondary.map((item) => {
                 const isActive =
                   pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const pillar = getPillar(item.slug);
                 return (
                   <Link
                     key={item.slug}
                     href={item.href}
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold transition-colors ${
+                    style={
+                      isActive ? { background: pillar.gradient } : undefined
+                    }
+                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-bold transition-all ${
                       isActive
-                        ? "bg-[#C8102E] text-white"
-                        : "text-[#52525b] dark:text-slate-300 hover:bg-[#0A4DA2]/10 hover:text-[#0A4DA2] dark:hover:bg-white/10 dark:hover:text-[#F5B731]"
+                        ? "text-white shadow-xs"
+                        : "bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[#3f3f46] dark:text-slate-200 hover:bg-white dark:hover:bg-white/15 hover:shadow-2xs"
                     }`}
                   >
-                    {item.label}
+                    {!isActive && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: pillar.accent }}
+                      />
+                    )}
+                    <span>{item.label}</span>
                   </Link>
                 );
               })}
@@ -320,13 +344,13 @@ export default function Header({ showTicker = true }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="তারকা, সিনেমা, নাটক বা বিনোদনের খবর খুঁজুন..."
+                placeholder="তারকা, সিনেমা, নাটক, ওটিটি বা কে-ড্রামার খবর খুঁজুন..."
                 autoFocus
-                className="flex-1 rounded-full border border-[#d6d0c4] dark:border-[#242c47] bg-[#FAF8F5] dark:bg-[#070913] px-4 py-2 text-sm text-[#0d0d12] dark:text-white focus:border-[#0A4DA2] focus:outline-none"
+                className="flex-1 rounded-full border border-[#7C3AED]/30 dark:border-[#242c47] bg-[#FAF8F5] dark:bg-[#070913] px-4 py-2 text-sm text-[#0d0d12] dark:text-white focus:border-[#E11D48] focus:outline-none"
               />
               <button
                 type="submit"
-                className="rounded-full bg-[#0A4DA2] hover:bg-[#083c80] px-5 py-2 text-sm font-bold text-white transition-colors"
+                className="rounded-full bg-gradient-to-r from-[#0A4DA2] to-[#7C3AED] hover:brightness-110 px-5 py-2 text-sm font-bold text-white transition-all"
               >
                 খুঁজুন
               </button>
@@ -342,21 +366,27 @@ export default function Header({ showTicker = true }) {
 
             {searchResults.length > 0 && (
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {searchResults.map((a) => (
-                  <Link
-                    key={a.id}
-                    href={`/news/${encodeURIComponent(a.id)}`}
-                    onClick={() => setSearchOpen(false)}
-                    className="rounded-lg border border-[#e6e1d8] dark:border-[#1f2640] bg-[#FAF8F5] dark:bg-[#070913] px-3.5 py-2.5 text-xs hover:border-[#0A4DA2] transition-colors"
-                  >
-                    <span className="font-extrabold text-[#C8102E]">
-                      {categoryDisplayName(a.category, a.categoryLabel)}
-                    </span>
-                    <p className="mt-0.5 font-display-bn font-bold text-[#0d0d12] dark:text-white line-clamp-1">
-                      {a.title}
-                    </p>
-                  </Link>
-                ))}
+                {searchResults.map((a) => {
+                  const pillar = getPillar(a.category);
+                  return (
+                    <Link
+                      key={a.id}
+                      href={`/news/${encodeURIComponent(a.id)}`}
+                      onClick={() => setSearchOpen(false)}
+                      className="rounded-lg border border-[#e6e1d8] dark:border-[#1f2640] bg-[#FAF8F5] dark:bg-[#070913] px-3.5 py-2.5 text-xs hover:border-[#7C3AED] transition-colors"
+                    >
+                      <span
+                        className="font-extrabold"
+                        style={{ color: pillar.accent }}
+                      >
+                        {categoryDisplayName(a.category, a.categoryLabel)}
+                      </span>
+                      <p className="mt-0.5 font-display-bn font-bold text-[#0d0d12] dark:text-white line-clamp-1">
+                        {a.title}
+                      </p>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -366,7 +396,7 @@ export default function Header({ showTicker = true }) {
       {/* Optional Top Banner Ad (Occupies 0px when no active backend ad) */}
       <PublicAd slot="BANNER_TOP" />
 
-      {/* Luxury Slide-Over Magazine Menu Drawer */}
+      {/* Luxury Colorful Slide-Over Magazine Menu Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div
@@ -374,7 +404,7 @@ export default function Header({ showTicker = true }) {
             onClick={() => setDrawerOpen(false)}
           />
           <aside className="relative z-10 w-80 max-w-full bg-[#FAF8F5] dark:bg-[#070913] h-full shadow-2xl flex flex-col border-r border-[#e6e1d8] dark:border-[#1f2640]">
-            <div className="bg-[#070913] px-4 py-4 flex items-center justify-between border-b border-white/10">
+            <div className="bg-gradient-to-r from-[#0a102b] via-[#1b0e38] to-[#2c0d30] px-4 py-4 flex items-center justify-between border-b border-white/10">
               <Link
                 href="/"
                 onClick={() => setDrawerOpen(false)}
@@ -398,7 +428,7 @@ export default function Header({ showTicker = true }) {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="মেনু বন্ধ করুন"
-                className="rounded-full bg-white/10 p-1.5 text-white hover:bg-[#C8102E] transition-colors"
+                className="rounded-full bg-white/10 p-1.5 text-white hover:bg-[#E11D48] transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -408,26 +438,33 @@ export default function Header({ showTicker = true }) {
               <Link
                 href="/"
                 onClick={() => setDrawerOpen(false)}
-                className="block rounded-lg bg-[#0A4DA2] px-3.5 py-2.5 text-sm font-extrabold text-white"
+                className="block rounded-lg bg-gradient-to-r from-[#0A4DA2] via-[#7C3AED] to-[#E11D48] px-3.5 py-2.5 text-sm font-extrabold text-white shadow-xs"
               >
                 প্রচ্ছদ
               </Link>
               <div className="grid grid-cols-2 gap-2 pt-1">
-                {all.map((item) => (
-                  <Link
-                    key={item.slug}
-                    href={item.href}
-                    onClick={() => setDrawerOpen(false)}
-                    className="rounded-lg border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] px-3 py-2 text-xs font-bold text-[#0d0d12] dark:text-slate-100 hover:border-[#0A4DA2] hover:text-[#0A4DA2] dark:hover:border-[#F5B731] dark:hover:text-[#F5B731] truncate transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                {all.map((item) => {
+                  const pillar = getPillar(item.slug);
+                  return (
+                    <Link
+                      key={item.slug}
+                      href={item.href}
+                      onClick={() => setDrawerOpen(false)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] px-3 py-2 text-xs font-bold text-[#0d0d12] dark:text-slate-100 hover:border-[#7C3AED] hover:text-[#7C3AED] dark:hover:border-[#F5B731] dark:hover:text-[#F5B731] truncate transition-colors"
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: pillar.accent }}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
               </div>
               <Link
                 href="/sitemap-page"
                 onClick={() => setDrawerOpen(false)}
-                className="block mt-3 rounded-lg border border-[#d6d0c4] dark:border-[#242c47] px-3 py-2 text-xs font-bold text-center text-[#0A4DA2] dark:text-[#F5B731] hover:bg-[#0A4DA2]/5"
+                className="block mt-3 rounded-lg border border-[#7C3AED]/30 dark:border-[#242c47] px-3 py-2 text-xs font-bold text-center text-[#7C3AED] dark:text-[#F5B731] hover:bg-[#7C3AED]/5"
               >
                 সম্পূর্ণ সাইট ম্যাপ →
               </Link>
@@ -448,7 +485,7 @@ export default function Header({ showTicker = true }) {
                   href="/tube"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="ভিডিও"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C8102E] text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-[#E11D48] to-[#F97316] text-white"
                 >
                   <YouTubeIcon className="h-4 w-4" />
                 </Link>
@@ -465,7 +502,7 @@ export default function Header({ showTicker = true }) {
               <Link
                 href="/admin/login"
                 onClick={() => setDrawerOpen(false)}
-                className="text-xs font-extrabold text-[#C8102E] hover:underline"
+                className="text-xs font-extrabold text-[#E11D48] hover:underline"
               >
                 এডিটরিয়াল ডেস্ক →
               </Link>

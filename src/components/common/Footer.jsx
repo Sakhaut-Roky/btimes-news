@@ -37,8 +37,8 @@ export default function Footer() {
 
   return (
     <footer className="mt-16 bg-[#070913] text-slate-200">
-      {/* Signature Sapphire-Gold-Crimson Cinema Accent Rule */}
-      <div className="h-[3px] w-full bg-gradient-to-r from-[#0A4DA2] via-[#F5B731] to-[#C8102E]" />
+      {/* Signature 5-Stop Entertainment Spectrum Accent Rule */}
+      <div className="btimes-spectrum-bar h-[3px] w-full" />
 
       <div className="site-container py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
