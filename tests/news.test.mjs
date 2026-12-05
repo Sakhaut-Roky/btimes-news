@@ -19,6 +19,13 @@ import {
   filterEntertainmentArticles,
   buildMenuRows,
 } from "../src/lib/sections.js";
+import {
+  mergeCategoriesWithDemo,
+  mergeArticlesWithDemo,
+  DEMO_CATEGORY_AUTODELETE_THRESHOLD,
+  DEMO_ARTICLE_PER_CATEGORY_AUTODELETE_THRESHOLD,
+  DEMO_ARTICLE_GLOBAL_AUTODELETE_THRESHOLD,
+} from "../src/lib/demo-entertainment.js";
 
 const category = { id: 8, name: "বিনোদন", slug: "culture" };
 const nonEntCategory = { id: 3, name: "রাজনীতি", slug: "politics" };
@@ -126,7 +133,54 @@ test("entertainment-only filter strictly excludes all non-entertainment sections
   assert.equal(isEntertainmentCategory({ slug: "custom-show", name: "কে-ড্রামা" }), true);
 
   const menu = buildMenuRows(allCats);
-  assert.ok(!menu.all.some((item) => ["bangladesh", "politics", "sports", "lifestyle", "jela-songbad"].includes(item.slug)));
+  assert.ok(
+    !menu.all.some((item) =>
+      ["bangladesh", "politics", "sports", "lifestyle", "jela-songbad"].includes(item.slug)
+    )
+  );
+});
+
+test("demo categories and articles auto-delete as real backend content is added", () => {
+  // 1 real category -> fills entertainment showcase categories
+  const partialCats = mergeCategoriesWithDemo([{ slug: "culture", name: "বিনোদন" }]);
+  assert.ok(partialCats.length >= 8);
+  assert.equal(partialCats[0].slug, "culture");
+
+  // >= 4 real entertainment categories -> ALL demo categories auto-delete
+  const fourRealCats = [
+    { slug: "culture", name: "বিনোদন" },
+    { slug: "dhallywood", name: "ঢালিউড" },
+    { slug: "ott", name: "ওটিটি" },
+    { slug: "music", name: "সংগীত" },
+  ];
+  assert.equal(fourRealCats.length, DEMO_CATEGORY_AUTODELETE_THRESHOLD);
+  const replacedCats = mergeCategoriesWithDemo(fourRealCats);
+  assert.equal(replacedCats.length, 4);
+  assert.ok(replacedCats.every((c) => !c.isDemo));
+
+  // Per-category auto-delete: >= 3 real articles in 'dhallywood' deletes all 'dhallywood' demos
+  const threeDhallywood = Array.from(
+    { length: DEMO_ARTICLE_PER_CATEGORY_AUTODELETE_THRESHOLD },
+    (_, i) => ({ id: `real-dh-${i}`, category: "dhallywood", title: `Real ${i}` })
+  );
+  const perCatMerged = mergeArticlesWithDemo(threeDhallywood, partialCats);
+  assert.equal(
+    perCatMerged.filter((a) => a.category === "dhallywood" && a.isDemo).length,
+    0
+  );
+  assert.equal(
+    perCatMerged.filter((a) => a.category === "dhallywood" && !a.isDemo).length,
+    3
+  );
+
+  // Global auto-delete: >= 12 real articles deletes 100% of ALL demo articles
+  const twelveReal = Array.from(
+    { length: DEMO_ARTICLE_GLOBAL_AUTODELETE_THRESHOLD },
+    (_, i) => ({ id: `real-${i}`, category: "culture", title: `Real ${i}` })
+  );
+  const fullyReplaced = mergeArticlesWithDemo(twelveReal, partialCats);
+  assert.equal(fullyReplaced.length, 12);
+  assert.ok(fullyReplaced.every((a) => !a.isDemo));
 });
 
 test("saved menu categories use the right pages without duplicate utility links", () => {
@@ -163,8 +217,8 @@ test("category lookups only serve entertainment categories", async (t) => {
   const ent = await getCategoryArticles("culture");
   const url = new URL(requested);
   assert.equal(url.searchParams.get("category"), "culture");
-  assert.equal(ent.articles.length, 1);
   assert.equal(ent.articles[0].category, "culture");
+  assert.equal(ent.articles[0].id, article.slug);
   assert.equal(ent.error, false);
 });
 
@@ -174,7 +228,7 @@ test("Bangla route segments work in decoded and encoded forms", () => {
   assert.equal(decodeSegment("100%"), "100%");
 });
 
-test("dataset follows pagination, sends the portal header, excludes drafts and non-entertainment", async (t) => {
+test("dataset follows pagination, puts real backend articles first, and blends auto-deleting demo showcase", async (t) => {
   const requests = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     requests.push({ url, options });
@@ -194,9 +248,13 @@ test("dataset follows pagination, sends the portal header, excludes drafts and n
   });
   const data = await getNewsDataset();
   assert.equal(data.error, false);
-  assert.equal(data.articles.length, 1);
-  assert.equal(data.categories.length, 1);
+  assert.equal(data.realArticleCount, 1);
+  assert.equal(data.realCategoryCount, 1);
+  assert.equal(data.articles[0].id, article.slug);
+  assert.ok(!data.articles[0].isDemo);
+  assert.ok(data.articles.length > 1);
   assert.equal(data.categories[0].slug, "culture");
+  assert.ok(data.categories.every((c) => isEntertainmentCategory(c)));
   assert.equal(requests.length, 3);
   assert.ok(
     requests.every(
@@ -205,10 +263,16 @@ test("dataset follows pagination, sends the portal header, excludes drafts and n
         (process.env.NEWS_TENANT_SLUG || "btimes")
     )
   );
-  assert.equal(filterEntertainmentArticles([normalizeArticle(article), normalizeArticle(nonEntArticle)]).length, 1);
+  assert.equal(
+    filterEntertainmentArticles([
+      normalizeArticle(article),
+      normalizeArticle(nonEntArticle),
+    ]).length,
+    1
+  );
 });
 
-test("failed news requests produce an error state with no sample news", async (t) => {
+test("failed news requests produce an error state with no demo fallback", async (t) => {
   t.mock.method(globalThis, "fetch", async () =>
     json({ detail: "unavailable" }, 503)
   );

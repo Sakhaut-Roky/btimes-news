@@ -5,6 +5,13 @@ import {
   filterEntertainmentCategories,
   isEntertainmentCategory,
 } from "./sections.js";
+import {
+  DEMO_ARTICLE_GLOBAL_AUTODELETE_THRESHOLD,
+  findDemoArticleBySlug,
+  mergeArticlesWithDemo,
+  mergeCategoriesWithDemo,
+  mergeCategoryArticlesWithDemo,
+} from "./demo-entertainment.js";
 
 export const API_BASE = (
   process.env.NEWS_API_BASE_URL ||
@@ -44,6 +51,8 @@ async function list(path) {
 
 export const getNewsDataset = cache(async () => {
   const results = await Promise.allSettled([list("categories/"), list("articles/")]);
+  const hasError = results.some((r) => r.status === "rejected");
+
   const rawCategories =
     results[0].status === "fulfilled"
       ? results[0].value.map((c) => ({
@@ -53,7 +62,7 @@ export const getNewsDataset = cache(async () => {
           subcategories: [],
         }))
       : [];
-  const categories = filterEntertainmentCategories(rawCategories);
+  const realCategories = filterEntertainmentCategories(rawCategories);
 
   const rawArticles =
     results[1].status === "fulfilled"
@@ -62,28 +71,57 @@ export const getNewsDataset = cache(async () => {
           .map(normalizeArticle)
           .sort((a, b) => new Date(b.publishedISO) - new Date(a.publishedISO))
       : [];
-  const articles = filterEntertainmentArticles(rawArticles);
+  const realArticles = filterEntertainmentArticles(rawArticles);
+
+  // Never inject demo fallback on real backend error (5xx / network failure).
+  // When backend succeeds, seamlessly blend schema-matched entertainment demos
+  // that auto-delete per-category (>= 3 real articles) and globally (>= 12 real
+  // articles / >= 4 real entertainment categories).
+  const categories = hasError
+    ? realCategories
+    : filterEntertainmentCategories(mergeCategoriesWithDemo(realCategories));
+  const articles = hasError
+    ? realArticles
+    : mergeArticlesWithDemo(realArticles, categories);
 
   return {
     categories,
     articles,
+    realCategoryCount: realCategories.length,
+    realArticleCount: realArticles.length,
+    usingDemoFallback:
+      !hasError &&
+      (categories.some((c) => c.isDemo) || articles.some((a) => a.isDemo)),
     dateLabel: new Date().toLocaleDateString("bn-BD", {
       timeZone: "Asia/Dhaka",
       dateStyle: "full",
     }),
-    error: results.some((r) => r.status === "rejected"),
+    error: hasError,
   };
 });
 
 export const getArticle = cache(async (slug) => {
+  const decoded = decodeSegment(slug);
   try {
     return {
       article: normalizeArticle(
-        await newsRequest(`articles/${encodeURIComponent(decodeSegment(slug))}/`)
+        await newsRequest(`articles/${encodeURIComponent(decoded)}/`)
       ),
       error: false,
     };
   } catch (error) {
+    if (error.status === 404) {
+      const demo = findDemoArticleBySlug(decoded);
+      if (demo) {
+        const dataset = await getNewsDataset();
+        if (
+          !dataset.error &&
+          dataset.realArticleCount < DEMO_ARTICLE_GLOBAL_AUTODELETE_THRESHOLD
+        ) {
+          return { article: demo, error: false, notFound: false };
+        }
+      }
+    }
     return {
       article: null,
       error: error.status !== 404,
@@ -102,12 +140,13 @@ export const getCategoryArticles = cache(async (slug, district = "") => {
   });
   try {
     const rows = await list(`articles/?${query}`);
+    const real = filterEntertainmentArticles(
+      rows
+        .filter((a) => !a.status || a.status === "PUBLISHED")
+        .map(normalizeArticle)
+    );
     return {
-      articles: filterEntertainmentArticles(
-        rows
-          .filter((a) => !a.status || a.status === "PUBLISHED")
-          .map(normalizeArticle)
-      ),
+      articles: mergeCategoryArticlesWithDemo(slug, real, 0),
       error: false,
     };
   } catch {
