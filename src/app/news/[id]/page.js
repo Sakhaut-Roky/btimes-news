@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Clock, User, MapPin } from "lucide-react";
+import { ChevronRight, Clock, User } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import PublicAd from "@/components/news/PublicAd";
@@ -242,22 +242,6 @@ export default async function NewsDetailPage({ params }) {
               </div>
               <ArticleTools id={article.id} title={article.title} />
             </div>
-
-            {/* District Tags (if tagged) */}
-            {article.districts && article.districts.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#0A4DA2] dark:text-[#F5B731]" />
-                {article.districts.map((d) => (
-                  <Link
-                    key={d.slug || d.name}
-                    href={`/category/jela-songbad?district=${encodeURIComponent(d.slug || d.name)}`}
-                    className="rounded-full bg-[#EFF6FF] dark:bg-[#0A4DA2]/25 px-3 py-0.5 text-xs font-bold text-[#0A4DA2] dark:text-[#F5B731] hover:bg-[#0A4DA2] hover:text-white transition-colors"
-                  >
-                    {d.name}
-                  </Link>
-                ))}
-              </div>
-            )}
 
             {/* Featured Media (Video, PhotoGallery, or 1200x650 Hero Image) */}
             <div className="mt-6">

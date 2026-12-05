@@ -130,7 +130,7 @@ export default function CategoriesPage() {
             <Input
               id="name"
               required
-              placeholder="e.g. Politics"
+              placeholder="e.g. ঢালিউড (Dhallywood)"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -139,7 +139,7 @@ export default function CategoriesPage() {
             <Label htmlFor="slug">URL Slug (optional)</Label>
             <Input
               id="slug"
-              placeholder="e.g. politics"
+              placeholder="e.g. dhallywood"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
             />

@@ -283,27 +283,6 @@ export default function Header({ showTicker = true }) {
               </Link>
             );
           })}
-
-          <Link
-            href="/tube"
-            className={`shrink-0 px-3 py-3 text-[13.5px] font-bold border-b-2 transition-colors ${
-              pathname === "/tube"
-                ? "border-[#C8102E] text-[#C8102E]"
-                : "border-transparent text-[#27272a] dark:text-slate-200 hover:text-[#C8102E]"
-            }`}
-          >
-            ভিডিও থিয়েটার
-          </Link>
-          <Link
-            href="/photostory"
-            className={`shrink-0 px-3 py-3 text-[13.5px] font-bold border-b-2 transition-colors ${
-              pathname === "/photostory"
-                ? "border-[#C8102E] text-[#C8102E]"
-                : "border-transparent text-[#27272a] dark:text-slate-200 hover:text-[#C9971A]"
-            }`}
-          >
-            ফটো লুকবুক
-          </Link>
         </div>
       </nav>
 

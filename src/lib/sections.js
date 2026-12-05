@@ -1,9 +1,12 @@
 import { categoryHref } from "./navigation.js";
 
 /**
- * Pure API-backed entertainment ordering & section grouping for btimes.
- * Surfaces entertainment/culture/lifestyle categories first while seamlessly
- * rendering any dynamic categories created in GET /api/news/categories/.
+ * Pure API-backed entertainment-only filtering & ordering for btimes (বিটাইমস).
+ * Strictly excludes all non-entertainment general-news sections (politics,
+ * bangladesh, world, business, sports, lifestyle, opinion, tech, districts, etc.)
+ * while automatically welcoming any entertainment/showbiz category created in
+ * the backend Admin Desk (e.g., বিনোদন, ঢালিউড, টলিউড, বলিউড, হলিউড, ওটিটি,
+ * নাটক, সংগীত, তারকা, রিভিউ, ফ্যাশন, অ্যাওয়ার্ড).
  */
 export const ENTERTAINMENT_PRIORITY = [
   "culture",
@@ -11,35 +14,162 @@ export const ENTERTAINMENT_PRIORITY = [
   "binodon",
   "dhallywood",
   "drama",
+  "natok",
   "ott",
+  "web-series",
+  "cinema",
+  "film",
+  "movies",
+  "tollywood",
   "bollywood",
   "hollywood",
-  "tollywood",
   "music",
+  "song",
   "celebrity",
   "star",
-  "fashion",
-  "lifestyle",
-  "art-culture",
+  "stars",
+  "taroka",
   "showbiz",
-  "film",
+  "glitz",
   "tv",
+  "television",
+  "theater",
+  "theatre",
+  "stage",
+  "art-culture",
+  "fashion",
+  "red-carpet",
   "awards",
   "review",
-  "glitz",
+  "reviews",
+  "box-office",
+  "trailer",
+  "interview",
+  "k-drama",
+  "anime",
 ];
+
+export const NON_ENTERTAINMENT_SLUGS = new Set([
+  "bangladesh",
+  "national",
+  "politics",
+  "jela-songbad",
+  "country",
+  "samagrabangladesh",
+  "saradesh",
+  "world",
+  "international",
+  "business",
+  "economy",
+  "sports",
+  "sport",
+  "crime",
+  "law",
+  "law-court",
+  "ain-adalot",
+  "opinion",
+  "editorial",
+  "tech",
+  "technology",
+  "science",
+  "lifestyle",
+  "health",
+  "education",
+  "religion",
+  "islam",
+  "jobs",
+  "career",
+  "probash",
+  "agriculture",
+  "environment",
+  "capital",
+  "dhaka",
+  "chattogram",
+  "special",
+  "latest",
+]);
+
+export const NON_ENTERTAINMENT_NAMES = new Set([
+  "বাংলাদেশ",
+  "জাতীয়",
+  "জাতীয়",
+  "রাজনীতি",
+  "জেলা সংবাদ",
+  "সারাদেশ",
+  "সারা দেশ",
+  "আন্তর্জাতিক",
+  "বিশ্ব",
+  "অর্থনীতি",
+  "বাণিজ্য",
+  "ব্যবসা-বাণিজ্য",
+  "খেলা",
+  "খেলাধুলা",
+  "অপরাধ",
+  "আইন-আদালত",
+  "আইন ও আদালত",
+  "মতামত",
+  "সম্পাদকীয়",
+  "সম্পাদকীয়",
+  "প্রযুক্তি",
+  "তথ্যপ্রযুক্তি",
+  "বিজ্ঞান",
+  "জীবনযাপন",
+  "লাইফস্টাইল",
+  "স্বাস্থ্য",
+  "শিক্ষা",
+  "ধর্ম",
+  "চাকরি",
+  "প্রবাস",
+  "কৃষি",
+  "পরিবেশ",
+  "রাজধানী",
+  "সর্বশেষ",
+]);
 
 const PRIORITY_SET = new Set(ENTERTAINMENT_PRIORITY);
 
 export const UTILITY_LINKS = [
+  { label: "সর্বশেষ", href: "/archive", slug: "latest-wire" },
   { label: "ভিডিও থিয়েটার", href: "/tube", slug: "tube" },
   { label: "ফটো লুকবুক", href: "/photostory", slug: "photostory" },
-  { label: "আজকের খবর", href: "/newstoday", slug: "newstoday" },
+  { label: "আজকের বিনোদন", href: "/newstoday", slug: "newstoday" },
   { label: "আর্কাইভ", href: "/archive-calendar", slug: "archive" },
 ];
 
 export function isEntertainmentSlug(slug) {
-  return PRIORITY_SET.has(String(slug || "").toLowerCase());
+  const s = String(slug || "").trim().toLowerCase();
+  if (!s) return false;
+  if (NON_ENTERTAINMENT_SLUGS.has(s)) return false;
+  return PRIORITY_SET.has(s) || !NON_ENTERTAINMENT_SLUGS.has(s);
+}
+
+export function isEntertainmentCategory(categoryOrSlug) {
+  if (!categoryOrSlug) return false;
+  if (typeof categoryOrSlug === "string") {
+    const slug = categoryOrSlug.trim().toLowerCase();
+    return Boolean(slug) && !NON_ENTERTAINMENT_SLUGS.has(slug);
+  }
+  const slug = String(categoryOrSlug.slug || "").trim().toLowerCase();
+  const name = String(categoryOrSlug.name || "").trim();
+  if (!slug) return false;
+  if (NON_ENTERTAINMENT_SLUGS.has(slug)) return false;
+  if (name && NON_ENTERTAINMENT_NAMES.has(name)) return false;
+  return true;
+}
+
+export function filterEntertainmentCategories(categories = []) {
+  return sortCategoriesForShowbiz(
+    categories.filter((c) => isEntertainmentCategory(c))
+  );
+}
+
+export function filterEntertainmentArticles(articles = []) {
+  return articles.filter((a) =>
+    isEntertainmentCategory({
+      slug: a?.category,
+      name: a?.categoryLabel,
+    })
+  );
 }
 
 export function sortCategoriesForShowbiz(categories = []) {
@@ -54,17 +184,19 @@ export function sortCategoriesForShowbiz(categories = []) {
 }
 
 export function sortArticlesEntertainmentFirst(articles = []) {
-  const ent = [];
-  const other = [];
-  for (const a of articles) {
-    if (isEntertainmentSlug(a?.category)) ent.push(a);
-    else other.push(a);
-  }
-  return [...ent, ...other];
+  const filtered = filterEntertainmentArticles(articles);
+  return [...filtered].sort((a, b) => {
+    const ia = ENTERTAINMENT_PRIORITY.indexOf(String(a?.category || "").toLowerCase());
+    const ib = ENTERTAINMENT_PRIORITY.indexOf(String(b?.category || "").toLowerCase());
+    const ra = ia === -1 ? 999 : ia;
+    const rb = ib === -1 ? 999 : ib;
+    if (ra !== rb) return ra - rb;
+    return new Date(b.publishedISO || 0) - new Date(a.publishedISO || 0);
+  });
 }
 
 export function buildMenuRows(apiCategories = []) {
-  const ordered = sortCategoriesForShowbiz(apiCategories);
+  const ordered = filterEntertainmentCategories(apiCategories);
   const seen = new Set();
   const dynamic = [];
 
@@ -75,7 +207,7 @@ export function buildMenuRows(apiCategories = []) {
       slug: cat.slug,
       label: cat.name || cat.slug,
       href: categoryHref(cat.slug),
-      isShowbiz: isEntertainmentSlug(cat.slug),
+      isShowbiz: true,
     });
   }
 
@@ -95,7 +227,7 @@ export function buildMenuRows(apiCategories = []) {
 
 export function groupArticlesByCategory(articles = []) {
   const map = new Map();
-  for (const article of articles) {
+  for (const article of filterEntertainmentArticles(articles)) {
     const slug = article?.category;
     if (!slug) continue;
     if (!map.has(slug)) map.set(slug, []);

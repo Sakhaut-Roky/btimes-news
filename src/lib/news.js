@@ -1,6 +1,10 @@
 import { cache } from "react";
 import { normalizeArticle, decodeSegment } from "./news-format.js";
-import { categoryOrder } from "./navigation.js";
+import {
+  filterEntertainmentArticles,
+  filterEntertainmentCategories,
+  isEntertainmentCategory,
+} from "./sections.js";
 
 export const API_BASE = (
   process.env.NEWS_API_BASE_URL ||
@@ -40,7 +44,7 @@ async function list(path) {
 
 export const getNewsDataset = cache(async () => {
   const results = await Promise.allSettled([list("categories/"), list("articles/")]);
-  const categories =
+  const rawCategories =
     results[0].status === "fulfilled"
       ? results[0].value.map((c) => ({
           id: c.id,
@@ -49,18 +53,17 @@ export const getNewsDataset = cache(async () => {
           subcategories: [],
         }))
       : [];
-  categories.sort(
-    (a, b) =>
-      (categoryOrder.indexOf(a.slug) < 0 ? 99 : categoryOrder.indexOf(a.slug)) -
-      (categoryOrder.indexOf(b.slug) < 0 ? 99 : categoryOrder.indexOf(b.slug))
-  );
-  const articles =
+  const categories = filterEntertainmentCategories(rawCategories);
+
+  const rawArticles =
     results[1].status === "fulfilled"
       ? results[1].value
           .filter((a) => !a.status || a.status === "PUBLISHED")
           .map(normalizeArticle)
           .sort((a, b) => new Date(b.publishedISO) - new Date(a.publishedISO))
       : [];
+  const articles = filterEntertainmentArticles(rawArticles);
+
   return {
     categories,
     articles,
@@ -90,6 +93,9 @@ export const getArticle = cache(async (slug) => {
 });
 
 export const getCategoryArticles = cache(async (slug, district = "") => {
+  if (!isEntertainmentCategory(slug)) {
+    return { articles: [], error: false };
+  }
   const query = new URLSearchParams({
     category: slug,
     ...(district ? { district } : {}),
@@ -97,9 +103,11 @@ export const getCategoryArticles = cache(async (slug, district = "") => {
   try {
     const rows = await list(`articles/?${query}`);
     return {
-      articles: rows
-        .filter((a) => !a.status || a.status === "PUBLISHED")
-        .map(normalizeArticle),
+      articles: filterEntertainmentArticles(
+        rows
+          .filter((a) => !a.status || a.status === "PUBLISHED")
+          .map(normalizeArticle)
+      ),
       error: false,
     };
   } catch {

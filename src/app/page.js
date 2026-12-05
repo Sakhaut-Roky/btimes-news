@@ -10,9 +10,9 @@ import JsonLd from "@/components/seo/JsonLd";
 import { getNewsDataset } from "@/lib/news";
 import { BRAND, SITE_URL, categoryDisplayName, toBanglaDigits } from "@/lib/brand";
 import {
+  filterEntertainmentCategories,
   groupArticlesByCategory,
   sortArticlesEntertainmentFirst,
-  sortCategoriesForShowbiz,
 } from "@/lib/sections";
 
 export const metadata = {
@@ -56,8 +56,8 @@ export default async function HomePage() {
   const { articles, categories, error } = await getNewsDataset();
 
   const prioritized = sortArticlesEntertainmentFirst(articles);
-  const byCategory = groupArticlesByCategory(articles);
-  const orderedCategories = sortCategoriesForShowbiz(categories).filter(
+  const byCategory = groupArticlesByCategory(prioritized);
+  const orderedCategories = filterEntertainmentCategories(categories).filter(
     (c) =>
       !["latest", "photostory", "tube", "newstoday", "archive"].includes(c.slug) &&
       (byCategory.get(c.slug)?.length || 0) > 0
@@ -77,7 +77,7 @@ export default async function HomePage() {
     })),
   };
 
-  // Band 1: Variety × Vanity Fair 3-Column Showbiz Hero
+  // Band 1: Variety × Vanity Fair Entertainment Hero (adapts gracefully when < 4 stories exist)
   const used = new Set();
   const coverStory = prioritized.find((a) => a.image) || prioritized[0];
   if (coverStory) used.add(coverStory.id);
@@ -85,16 +85,18 @@ export default async function HomePage() {
   const subCovers = prioritized.filter((a) => !used.has(a.id)).slice(0, 2);
   subCovers.forEach((s) => used.add(s.id));
 
-  const latestWire = articles.filter((a) => !used.has(a.id)).slice(0, 6);
+  const latestWire = prioritized.filter((a) => !used.has(a.id)).slice(0, 6);
   latestWire.forEach((s) => used.add(s.id));
 
-  // Right Rail: আলোচিত ৫ (Sorted by real backend view_count, fallback to fresh stories)
+  // Right Rail: আলোচিত বিনোদন (Sorted by real backend view_count, falls back to entertainment stories)
   const trendingFive = (() => {
-    const viewed = articles.filter((a) => typeof a.views === "number" && a.views > 0);
-    if (viewed.length >= 5) {
+    const viewed = prioritized.filter((a) => typeof a.views === "number" && a.views > 0);
+    if (viewed.length >= 3) {
       return [...viewed].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
     }
-    return prioritized.filter((a) => !used.has(a.id)).slice(0, 5);
+    const fresh = prioritized.filter((a) => !used.has(a.id)).slice(0, 5);
+    if (fresh.length > 0) return fresh;
+    return prioritized.slice(0, 5);
   })();
 
   // Band 2: 4-Column Glossy Spotlight Strip
@@ -105,12 +107,14 @@ export default async function HomePage() {
 
   // Band 5: Red-Carpet Photo Lookbook (1 Hero + 4 Gallery Tiles)
   const lookbookPool = (() => {
-    const photoTagged = articles.filter(
+    const photoTagged = prioritized.filter(
       (a) => a.category === "photostory" || (a.photos && a.photos.length > 0)
     );
-    if (photoTagged.length >= 5) return photoTagged.slice(0, 5);
-    return articles.filter((a) => a.image && !used.has(a.id)).slice(0, 5);
+    if (photoTagged.length >= 2) return photoTagged.slice(0, 5);
+    return prioritized.filter((a) => a.image && !used.has(a.id)).slice(0, 5);
   })();
+
+  const hasWireColumn = latestWire.length > 0;
 
   return (
     <>
@@ -124,38 +128,48 @@ export default async function HomePage() {
 
         <div className="site-container pt-6 pb-4">
           {error && <NewsState error />}
-          {!error && !articles.length && <NewsState />}
+          {!error && !prioritized.length && (
+            <NewsState emptyText="বিনোদন বিভাগে এখনো কোনো সংবাদ প্রকাশিত হয়নি।" />
+          )}
 
-          {/* BAND 1: VARIETY × VANITY FAIR 3-COLUMN SHOWBIZ HERO */}
-          {articles.length > 0 && (
+          {/* BAND 1: VARIETY × VANITY FAIR SHOWBIZ HERO */}
+          {prioritized.length > 0 && (
             <section aria-label="প্রধান বিনোদন ও কভার স্টোরি">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Left 3 Cols: Fast-Twitch Latest Wire */}
-                <div className="lg:col-span-3 order-2 lg:order-1">
-                  <div className="border-t-2 border-t-[#C8102E] pt-2.5 pb-2 mb-3 flex items-center justify-between">
-                    <h2 className="font-display-bn text-lg font-black text-[#0d0d12] dark:text-white">
-                      সর্বশেষ ওয়্যার
-                    </h2>
-                    <Link
-                      href="/archive"
-                      className="text-[11px] font-extrabold text-[#C8102E] hover:underline"
-                    >
-                      সব →
-                    </Link>
+                {/* Left 3 Cols: Fast-Twitch Latest Entertainment Wire (shown when enough stories exist) */}
+                {hasWireColumn && (
+                  <div className="lg:col-span-3 order-2 lg:order-1">
+                    <div className="border-t-2 border-t-[#C8102E] pt-2.5 pb-2 mb-3 flex items-center justify-between">
+                      <h2 className="font-display-bn text-lg font-black text-[#0d0d12] dark:text-white">
+                        সর্বশেষ ওয়্যার
+                      </h2>
+                      <Link
+                        href="/archive"
+                        className="text-[11px] font-extrabold text-[#C8102E] hover:underline"
+                      >
+                        সব →
+                      </Link>
+                    </div>
+                    <div className="divide-y divide-[#e6e1d8] dark:divide-[#1f2640]">
+                      {latestWire.map((story) => (
+                        <EditorialStory
+                          key={story.id}
+                          story={story}
+                          variant="wire"
+                        />
+                      ))}
+                    </div>
                   </div>
-                  <div className="divide-y divide-[#e6e1d8] dark:divide-[#1f2640]">
-                    {latestWire.map((story) => (
-                      <EditorialStory
-                        key={story.id}
-                        story={story}
-                        variant="wire"
-                      />
-                    ))}
-                  </div>
-                </div>
+                )}
 
-                {/* Center 6 Cols: Dominant Magazine Cover Story + 2 Sub-Features */}
-                <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
+                {/* Center Dominant Magazine Cover Story + Sub-Features */}
+                <div
+                  className={`${
+                    hasWireColumn
+                      ? "lg:col-span-6 order-1 lg:order-2"
+                      : "lg:col-span-8 order-1"
+                  } space-y-5`}
+                >
                   {coverStory && (
                     <EditorialStory
                       story={coverStory}
@@ -173,13 +187,19 @@ export default async function HomePage() {
                   )}
                 </div>
 
-                {/* Right 3 Cols: Vulture / THR আলোচিত ৫ Ranked Rail + Sidebar Ad */}
-                <aside className="lg:col-span-3 order-3 space-y-5">
+                {/* Right Rail: আলোচিত বিনোদন Ranked Rail + Sidebar Ad */}
+                <aside
+                  className={`${
+                    hasWireColumn
+                      ? "lg:col-span-3 order-3"
+                      : "lg:col-span-4 order-2"
+                  } space-y-5`}
+                >
                   <div className="rounded-xl border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] p-4 shadow-2xs">
                     <div className="flex items-center gap-1.5 border-b border-[#e6e1d8] dark:border-[#1f2640] pb-2.5 mb-2">
                       <Sparkles className="h-4 w-4 text-[#C9971A]" />
                       <h2 className="font-display-bn text-lg font-black text-[#0d0d12] dark:text-white">
-                        আলোচিত ৫
+                        আলোচিত বিনোদন
                       </h2>
                     </div>
 
@@ -234,9 +254,9 @@ export default async function HomePage() {
         </div>
 
         {/* BAND 3: FULL-BLEED DARK CINEMA THEATER (ROLLING STONE × NETFLIX STAGE) */}
-        {articles.length > 0 && <CinemaTheaterBand articles={prioritized} />}
+        {prioritized.length > 0 && <CinemaTheaterBand articles={prioritized} />}
 
-        {/* BAND 4: DYNAMIC EDITORIAL CATEGORY VERTICALS */}
+        {/* BAND 4: ENTERTAINMENT-ONLY CATEGORY VERTICALS */}
         {orderedCategories.length > 0 && (
           <div className="site-container space-y-12">
             {orderedCategories.slice(0, 6).map((cat, idx) => {
@@ -244,14 +264,13 @@ export default async function HomePage() {
               if (!list.length) return null;
               const href = `/category/${encodeURIComponent(cat.slug)}`;
 
-              // Alternate Lead+4 Split vs 3-Column Glossy Magazine Grid
               if (idx % 2 === 0 && list.length >= 3) {
                 const [lead, ...rest] = list;
                 return (
                   <section key={cat.slug} aria-label={cat.name}>
                     <MagazineSectionHeader
                       title={cat.name}
-                      subtitle="Desk"
+                      subtitle="Entertainment Desk"
                       href={href}
                     />
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -272,7 +291,7 @@ export default async function HomePage() {
                 <section key={cat.slug} aria-label={cat.name}>
                   <MagazineSectionHeader
                     title={cat.name}
-                    subtitle="Stories"
+                    subtitle="Showbiz"
                     href={href}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

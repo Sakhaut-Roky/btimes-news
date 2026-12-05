@@ -7,39 +7,34 @@ import PublicAd from "@/components/news/PublicAd";
 import EditorialStory from "@/components/news/EditorialStory";
 import NewsSidebar from "@/components/news/NewsSidebar";
 import NewsState from "@/components/news/NewsState";
-import RegionFilterBar from "@/components/news/RegionFilterBar";
 import JsonLd from "@/components/seo/JsonLd";
-import { getCategoryArticles, getNewsDataset } from "@/lib/news";
+import { getNewsDataset } from "@/lib/news";
 import { decodeSegment } from "@/lib/news-format";
 import { categoryHref } from "@/lib/navigation";
-import {
-  districtBySlug,
-  districtsByDivision,
-  divisionById,
-} from "@/lib/districts";
+import { isEntertainmentCategory } from "@/lib/sections";
 import { BRAND, SITE_URL, getPillar, toBanglaDigits } from "@/lib/brand";
 
 const LEGACY_REDIRECTS = {
-  national: "bangladesh",
-  sport: "sports",
   glitz: "culture",
-  samagrabangladesh: "jela-songbad",
+  entertainment: "culture",
+  binodon: "culture",
 };
 
 const SPECIAL_SLUGS = ["latest", "photostory", "tube", "newstoday", "archive"];
 
 export async function generateMetadata({ params }) {
   const rawSlug = decodeSegment((await params).slug);
+  if (!isEntertainmentCategory(rawSlug)) return { title: "পৃষ্ঠা পাওয়া যায়নি" };
   const { categories } = await getNewsDataset();
   const backendCat = categories.find((c) => c.slug === rawSlug);
-  if (!backendCat) return { title: "বিভাগ" };
+  if (!backendCat) return { title: "বিনোদন বিভাগ" };
 
   const titleName = backendCat.name;
   const canonical = `${SITE_URL}/category/${encodeURIComponent(rawSlug)}`;
-  const description = `${BRAND.banglaName}-এ ${titleName} বিভাগের সর্বশেষ সংবাদ ও প্রতিবেদন।`;
+  const description = `${BRAND.banglaName}-এ ${titleName} বিভাগের সর্বশেষ বিনোদন সংবাদ ও প্রতিবেদন।`;
 
   return {
-    title: `${titleName} — সর্বশেষ সংবাদ`,
+    title: `${titleName} — সর্বশেষ বিনোদন সংবাদ`,
     description,
     alternates: { canonical },
     openGraph: {
@@ -57,12 +52,13 @@ export default async function CategoryPage({ params, searchParams }) {
   const rawSlug = decodeSegment((await params).slug);
   const sp = await searchParams;
   const page = Math.max(1, Number(sp?.page) || 1);
-  const division = decodeSegment(sp?.division || "");
-  const district = decodeSegment(sp?.district || "");
-  const upazila = decodeSegment(sp?.upazila || "");
 
   if (SPECIAL_SLUGS.includes(rawSlug)) {
     redirect(categoryHref(rawSlug));
+  }
+
+  if (!isEntertainmentCategory(rawSlug)) {
+    notFound();
   }
 
   const dataset = await getNewsDataset();
@@ -77,51 +73,8 @@ export default async function CategoryPage({ params, searchParams }) {
   }
 
   const sectionName = backendCategory.name;
-  const activeDivision = division ? divisionById(division) : null;
-  const activeDistrict = district ? districtBySlug(district) : null;
-
-  let list = [];
-  let loadError = dataset.error;
-  let regionNote = "";
-
-  if (rawSlug === "jela-songbad" || district || division) {
-    const res = await getCategoryArticles(rawSlug, district);
-    let regionalList = res.articles;
-    loadError = res.error;
-
-    if (upazila && regionalList.length > 0) {
-      const upazilaKey = upazila.replace(/\s*সদর\s*$/u, "").trim();
-      const upazilaMatches = regionalList.filter((a) => {
-        const hay = `${a.title || ""} ${a.subtitle || ""}`;
-        return hay.includes(upazila) || (upazilaKey && hay.includes(upazilaKey));
-      });
-      if (upazilaMatches.length > 0) {
-        regionalList = upazilaMatches;
-      } else {
-        regionNote = `${upazila} উপজেলার নির্দিষ্ট প্রতিবেদন এখনো যুক্ত হয়নি — নিচে ${
-          activeDistrict?.name || "সংশ্লিষ্ট জেলার"
-        } সাম্প্রতিক সংবাদ দেখানো হচ্ছে।`;
-      }
-    } else if (!district && division && regionalList.length > 0) {
-      const divDistricts = districtsByDivision(division);
-      const slugSet = new Set(divDistricts.map((d) => d.slug));
-      const names = divDistricts.map((d) => d.name);
-      const divMatches = regionalList.filter((a) => {
-        if ((a.districts || []).some((d) => slugSet.has(d.slug))) return true;
-        const hay = `${a.title || ""} ${a.subtitle || ""}`;
-        return names.some((n) => hay.includes(n));
-      });
-      if (divMatches.length > 0) {
-        regionalList = divMatches;
-      } else if (activeDivision) {
-        regionNote = `${activeDivision.name} বিভাগের নির্দিষ্ট ট্যাগকৃত সংবাদ এখনো সীমিত — নিচে সাম্প্রতিক সংবাদ দেখানো হচ্ছে।`;
-      }
-    }
-
-    list = regionalList;
-  } else {
-    list = dataset.articles.filter((a) => a.category === rawSlug);
-  }
+  const list = dataset.articles.filter((a) => a.category === rawSlug);
+  const loadError = dataset.error;
 
   const perPage = 12;
   const totalPages = Math.max(1, Math.ceil(list.length / perPage));
@@ -157,15 +110,8 @@ export default async function CategoryPage({ params, searchParams }) {
     ],
   };
 
-  const pageHref = (p) => {
-    const q = new URLSearchParams();
-    if (division) q.set("division", division);
-    if (district) q.set("district", district);
-    if (upazila) q.set("upazila", upazila);
-    if (p > 1) q.set("page", String(p));
-    const qs = q.toString();
-    return `/category/${encodeURIComponent(rawSlug)}${qs ? `?${qs}` : ""}`;
-  };
+  const pageHref = (p) =>
+    `/category/${encodeURIComponent(rawSlug)}${p > 1 ? `?page=${p}` : ""}`;
 
   return (
     <>
@@ -176,80 +122,38 @@ export default async function CategoryPage({ params, searchParams }) {
 
       <main className="flex-1 site-container py-6 sm:py-8">
         <div
-          className="border-t-4 border-b border-b-[#e2e6e2] dark:border-b-[#24303e] pt-3 pb-4 mb-6"
+          className="border-t-4 border-b border-b-[#e6e1d8] dark:border-b-[#1f2640] pt-3 pb-4 mb-6"
           style={{ borderTopColor: pillar.accent }}
         >
-          <nav className="flex flex-wrap items-center gap-1.5 text-xs text-[#6b7280] dark:text-gray-400 mb-2">
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs text-[#6b7280] dark:text-slate-400 mb-2">
             <Link href="/" className="hover:text-[#0A4DA2]">
               প্রচ্ছদ
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <Link
               href={`/category/${encodeURIComponent(rawSlug)}`}
-              className="font-bold text-[#111827] dark:text-white hover:text-[#0A4DA2]"
+              className="font-bold text-[#0d0d12] dark:text-white hover:text-[#0A4DA2]"
             >
               {sectionName}
             </Link>
-            {activeDivision && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5" />
-                <span className="font-bold text-[#0A4DA2] dark:text-[#4ade80]">
-                  {activeDivision.name} বিভাগ
-                </span>
-              </>
-            )}
-            {activeDistrict && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5" />
-                <span className="font-bold text-[#0A4DA2] dark:text-[#4ade80]">
-                  {activeDistrict.name}
-                </span>
-              </>
-            )}
-            {upazila && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5" />
-                <span className="font-bold text-[#C8102E]">{upazila}</span>
-              </>
-            )}
           </nav>
 
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h1 className="font-display-bn text-3xl sm:text-4xl font-black text-[#111827] dark:text-white">
+            <h1 className="font-display-bn text-3xl sm:text-4xl font-black text-[#0d0d12] dark:text-white">
               {sectionName}
-              {activeDistrict
-                ? ` · ${activeDistrict.name}`
-                : activeDivision
-                ? ` · ${activeDivision.name} বিভাগ`
-                : ""}
-              {upazila ? ` · ${upazila}` : ""}
             </h1>
-            <span className="text-xs font-bold text-[#6b7280] dark:text-gray-400">
+            <span className="text-xs font-bold text-[#6b7280] dark:text-slate-400">
               মোট সংবাদ: {toBanglaDigits(list.length)}টি
             </span>
           </div>
         </div>
-
-        {rawSlug === "jela-songbad" && (
-          <RegionFilterBar
-            initialDivision={division}
-            initialDistrict={district}
-            initialUpazila={upazila}
-          />
-        )}
-
-        {regionNote && (
-          <div className="mb-5 rounded border border-[#0A4DA2]/30 bg-[#f0fdf4] dark:bg-[#0A4DA2]/20 px-4 py-2.5 text-xs font-semibold text-[#0A4DA2] dark:text-[#bbf7d0]">
-            {regionNote}
-          </div>
-        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8">
             {loadError ? (
               <NewsState error />
             ) : slice.length === 0 ? (
-              <NewsState emptyText="এই বিভাগে এখনো কোনো সংবাদ প্রকাশিত হয়নি।" />
+              <NewsState emptyText="এই বিভাগে এখনো কোনো বিনোদন সংবাদ প্রকাশিত হয়নি।" />
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -270,13 +174,14 @@ export default async function CategoryPage({ params, searchParams }) {
                     {currentPage > 1 && (
                       <Link
                         href={pageHref(currentPage - 1)}
-                        className="rounded border border-[#e2e6e2] dark:border-[#24303e] bg-white dark:bg-[#121a23] px-4 py-2 text-xs font-bold hover:border-[#0A4DA2]"
+                        className="rounded border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] px-4 py-2 text-xs font-bold hover:border-[#0A4DA2]"
                       >
                         ← পূর্ববর্তী
                       </Link>
                     )}
-                    <span className="px-3 py-2 text-xs font-extrabold text-[#4b5563] dark:text-gray-300">
-                      পৃষ্ঠা {toBanglaDigits(currentPage)} / {toBanglaDigits(totalPages)}
+                    <span className="px-3 py-2 text-xs font-extrabold text-[#4b5563] dark:text-slate-300">
+                      পৃষ্ঠা {toBanglaDigits(currentPage)} /{" "}
+                      {toBanglaDigits(totalPages)}
                     </span>
                     {currentPage < totalPages && (
                       <Link

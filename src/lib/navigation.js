@@ -7,10 +7,33 @@ const specialPages = {
 };
 
 export const categoryOrder = [
-  "latest", "bangladesh", "national", "politics", "jela-songbad", "country",
-  "world", "business", "sports", "sport", "culture", "entertainment", "glitz",
-  "crime", "opinion", "tech", "lifestyle", "religion", "photostory", "tube",
-  "newstoday", "archive",
+  "culture",
+  "entertainment",
+  "binodon",
+  "dhallywood",
+  "drama",
+  "natok",
+  "ott",
+  "cinema",
+  "film",
+  "tollywood",
+  "bollywood",
+  "hollywood",
+  "music",
+  "celebrity",
+  "star",
+  "showbiz",
+  "glitz",
+  "tv",
+  "theater",
+  "art-culture",
+  "fashion",
+  "awards",
+  "review",
+  "photostory",
+  "tube",
+  "newstoday",
+  "archive",
 ];
 
 export function categoryHref(slug) {
@@ -25,5 +48,5 @@ export function navigationItems(categories) {
 }
 
 export function isHomeCategory(slug) {
-  return !["jela-songbad", "opinion", "tech", "lifestyle", ...Object.keys(specialPages)].includes(slug);
+  return !Object.keys(specialPages).includes(slug);
 }
