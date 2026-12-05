@@ -57,6 +57,7 @@ export default function ArticleReader({
     .filter(Boolean);
 
   useEffect(() => {
+    if (!id || String(id).startsWith("demo-")) return;
     const controller = new AbortController();
     fetch(`/api/news/articles/${encodeURIComponent(id)}/view`, {
       method: "POST",

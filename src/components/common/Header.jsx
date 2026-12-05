@@ -43,7 +43,7 @@ export default function Header({ showTicker = true }) {
   const [query, setQuery] = useState("");
   const [tickerIdx, setTickerIdx] = useState(0);
 
-  const { primary, all } = buildMenuRows(categories);
+  const { primary, secondary, all } = buildMenuRows(categories);
 
   const tickerStories = (() => {
     const breaking = articles.filter((a) => a.isLive);
@@ -284,6 +284,31 @@ export default function Header({ showTicker = true }) {
             );
           })}
         </div>
+
+        {/* Secondary Compact Entertainment Sub-Desks Strip */}
+        {secondary.length > 0 && (
+          <div className="border-t border-[#eee9e0] dark:border-[#182038] bg-[#f4f1ea]/80 dark:bg-[#0b0f1e]/95">
+            <div className="site-container flex items-center justify-start md:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1.5">
+              {secondary.map((item) => {
+                const isActive =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.slug}
+                    href={item.href}
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold transition-colors ${
+                      isActive
+                        ? "bg-[#C8102E] text-white"
+                        : "text-[#52525b] dark:text-slate-300 hover:bg-[#0A4DA2]/10 hover:text-[#0A4DA2] dark:hover:bg-white/10 dark:hover:text-[#F5B731]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Expandable Live Search Drawer */}

@@ -303,6 +303,45 @@ export default async function HomePage() {
               );
             })}
 
+            {/* Additional Showbiz Desks (Compact 2-Column Editorial Pairs) */}
+            {orderedCategories.length > 6 && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-2">
+                {orderedCategories.slice(6, 14).map((cat) => {
+                  const list = (byCategory.get(cat.slug) || []).slice(0, 3);
+                  if (!list.length) return null;
+                  const href = `/category/${encodeURIComponent(cat.slug)}`;
+                  const [lead, ...rest] = list;
+                  return (
+                    <section
+                      key={cat.slug}
+                      aria-label={cat.name}
+                      className="rounded-xl border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] p-5 shadow-2xs"
+                    >
+                      <MagazineSectionHeader
+                        title={cat.name}
+                        subtitle="Special Desk"
+                        href={href}
+                      />
+                      <div className="space-y-4">
+                        <EditorialStory story={lead} summary />
+                        {rest.length > 0 && (
+                          <div className="divide-y divide-[#eee9e0] dark:divide-[#1f2640] border-t border-[#eee9e0] dark:border-[#1f2640] pt-1">
+                            {rest.map((story) => (
+                              <EditorialStory
+                                key={story.id}
+                                story={story}
+                                variant="wire"
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+
             {/* BAND 5: RED-CARPET PHOTO LOOKBOOK */}
             {lookbookPool.length >= 2 && (
               <section aria-label="রেড-কার্পেট ফটো লুকবুক" className="pt-2">

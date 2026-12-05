@@ -164,6 +164,42 @@ export default function CategoriesPage() {
               </Button>
             )}
           </div>
+          {!editing && (
+            <div className="pt-3 border-t border-neutral-100">
+              <p className="text-[11px] font-semibold text-neutral-500 mb-2">
+                Quick Entertainment Presets (fills API form):
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  ["ঢালিউড", "dhallywood"],
+                  ["টলিউড", "tollywood"],
+                  ["নাটক ও টিভি", "drama"],
+                  ["ওটিটি", "ott"],
+                  ["বলিউড", "bollywood"],
+                  ["হলিউড", "hollywood"],
+                  ["কে-ড্রামা ও এনিমে", "k-world"],
+                  ["সংগীত", "music"],
+                  ["তারকা", "celebrity"],
+                  ["রিভিউ", "review"],
+                  ["বক্স অফিস", "box-office"],
+                  ["মঞ্চ ও শিল্পকলা", "stage-culture"],
+                  ["ফ্যাশন ও গ্ল্যামার", "fashion-glam"],
+                ].map(([presetName, presetSlug]) => (
+                  <button
+                    key={presetSlug}
+                    type="button"
+                    onClick={() => {
+                      setName(presetName);
+                      setSlug(presetSlug);
+                    }}
+                    className="rounded-full border border-neutral-200 bg-neutral-50 hover:border-[#0A4DA2] hover:text-[#0A4DA2] px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 transition-colors cursor-pointer"
+                  >
+                    + {presetName}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </form>
 
         <div className="lg:col-span-2 bg-white rounded-lg border border-neutral-200 overflow-hidden shadow-sm">
@@ -171,7 +207,7 @@ export default function CategoriesPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b bg-neutral-50/80 text-neutral-600 font-semibold uppercase tracking-wider">
-                  <th className="px-4 py-3">Section (UK Display)</th>
+                  <th className="px-4 py-3">Section Name</th>
                   <th className="px-4 py-3">Slug</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
