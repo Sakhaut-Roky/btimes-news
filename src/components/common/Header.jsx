@@ -1,0 +1,474 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Search,
+  Menu,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  Sun,
+  Moon,
+  Sparkles,
+  Film,
+  Camera,
+} from "lucide-react";
+import { useNews } from "@/components/news/NewsProvider";
+import { useTheme } from "@/components/ThemeProvider";
+import PublicAd from "@/components/news/PublicAd";
+import {
+  FacebookIcon,
+  TwitterIcon,
+  YouTubeIcon,
+} from "@/components/common/SocialIcons";
+import {
+  BRAND,
+  SITE_URL,
+  categoryDisplayName,
+  formatUtilityDate,
+} from "@/lib/brand";
+import { buildMenuRows, sortArticlesEntertainmentFirst } from "@/lib/sections";
+
+export default function Header({ showTicker = true }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { categories = [], articles = [], dateLabel } = useNews();
+  const { theme, toggleTheme } = useTheme();
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [tickerIdx, setTickerIdx] = useState(0);
+
+  const { primary, all } = buildMenuRows(categories);
+
+  const tickerStories = (() => {
+    const breaking = articles.filter((a) => a.isLive);
+    if (breaking.length > 0) return breaking.slice(0, 10);
+    return sortArticlesEntertainmentFirst(articles).slice(0, 10);
+  })();
+
+  const formattedDate = formatUtilityDate() || dateLabel;
+
+  useEffect(() => {
+    if (!showTicker || tickerStories.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setTickerIdx((i) => (i + 1) % tickerStories.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [showTicker, tickerStories.length]);
+
+  const searchResults = (() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return articles
+      .filter((a) => {
+        const cat = categoryDisplayName(a.category, a.categoryLabel).toLowerCase();
+        return (
+          (a.title || "").toLowerCase().includes(q) ||
+          (a.subtitle || "").toLowerCase().includes(q) ||
+          cat.includes(q)
+        );
+      })
+      .slice(0, 6);
+  })();
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setSearchOpen(false);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+  };
+
+  const currentTicker =
+    tickerStories[tickerIdx % Math.max(1, tickerStories.length)];
+
+  return (
+    <header className="w-full bg-[#FAF8F5] dark:bg-[#070913]">
+      {/* Slim Obsidian Top Wire & Controls Bar (Variety / THR Style) */}
+      <div className="bg-[#070913] text-white border-b border-white/10">
+        <div className="site-container flex items-center justify-between gap-3 py-2 text-xs">
+          {/* Live Breaking Showbiz Wire */}
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            {showTicker && currentTicker ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 shrink-0 rounded-xs bg-[#C8102E] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                  শোবিজ ওয়্যার
+                </span>
+                <Link
+                  href={`/news/${encodeURIComponent(currentTicker.id)}`}
+                  className="truncate text-xs font-semibold text-slate-100 hover:text-[#F5B731] transition-colors"
+                >
+                  {currentTicker.title}
+                </Link>
+                {tickerStories.length > 1 && (
+                  <div className="hidden md:flex items-center shrink-0 gap-0.5 pl-1">
+                    <button
+                      type="button"
+                      aria-label="পূর্ববর্তী শিরোনাম"
+                      onClick={() =>
+                        setTickerIdx(
+                          (i) =>
+                            (i - 1 + tickerStories.length) %
+                            tickerStories.length
+                        )
+                      }
+                      className="p-0.5 text-slate-400 hover:text-[#F5B731] transition-colors"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="পরবর্তী শিরোনাম"
+                      onClick={() =>
+                        setTickerIdx((i) => (i + 1) % tickerStories.length)
+                      }
+                      className="p-0.5 text-slate-400 hover:text-[#F5B731] transition-colors"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <span className="text-slate-300 font-medium">{formattedDate}</span>
+            )}
+          </div>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <span className="hidden lg:inline text-[11px] text-slate-400">
+              {formattedDate}
+            </span>
+            <Link
+              href="/admin/login"
+              className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 hover:border-[#F5B731] hover:text-[#F5B731] px-2.5 py-0.5 text-[11px] font-bold transition-colors"
+            >
+              <ShieldCheck className="h-3 w-3" />
+              <span className="hidden sm:inline">এডিটরিয়াল ডেস্ক</span>
+              <span className="sm:hidden">ডেস্ক</span>
+            </Link>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="থিম পরিবর্তন করুন"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-[#F5B731] transition-colors"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-3.5 w-3.5 text-[#F5B731]" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-slate-200" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen((o) => !o)}
+              aria-label="সংবাদ খুঁজুন"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:border-[#F5B731] hover:text-[#F5B731] transition-colors"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Centered Vanity Fair / Luxury Magazine Masthead */}
+      <div className="border-b border-[#e6e1d8] dark:border-[#1f2640]">
+        <div className="site-container py-4 sm:py-5 flex items-center justify-between gap-4">
+          {/* Left Menu Trigger */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="সব সংবাদের বিভাগ খুলুন"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6d0c4] dark:border-[#242c47] bg-white dark:bg-[#101424] px-3.5 py-1.5 text-xs font-extrabold text-[#0d0d12] dark:text-slate-100 hover:border-[#0A4DA2] hover:text-[#0A4DA2] dark:hover:border-[#F5B731] dark:hover:text-[#F5B731] transition-colors"
+            >
+              <Menu className="h-4 w-4" />
+              <span>বিভাগ</span>
+            </button>
+          </div>
+
+          {/* Center Official Circular btimes Emblem + Luxury Magazine Lockup */}
+          <Link
+            href="/"
+            className="inline-flex flex-col items-center text-center group"
+          >
+            <div className="flex items-center gap-3">
+              <img
+                src={BRAND.logoPath}
+                alt={`${BRAND.name} (${BRAND.banglaName})`}
+                className="h-12 w-12 sm:h-16 sm:w-16 object-contain drop-shadow-[0_4px_14px_rgba(10,77,162,0.35)] group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="text-left">
+                <span className="block font-display-bn text-2xl sm:text-4xl font-black tracking-tight leading-none text-[#0d0d12] dark:text-white">
+                  <span className="text-[#0A4DA2] dark:text-[#3b82f6]">b</span>
+                  <span>times</span>
+                  <span className="ml-2 text-base sm:text-xl font-extrabold text-[#C8102E]">
+                    বিটাইমস
+                  </span>
+                </span>
+                <span className="mt-1 hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-[#8a6a12] dark:text-[#F5B731]">
+                  <Sparkles className="h-3 w-3" />
+                  {BRAND.tagline}
+                </span>
+              </div>
+            </div>
+          </Link>
+
+          {/* Right Quick Links & Socials */}
+          <div className="hidden md:flex items-center gap-2">
+            <Link
+              href="/tube"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E] hover:bg-[#9e0b23] px-3 py-1.5 text-xs font-extrabold text-white transition-colors shadow-xs"
+            >
+              <Film className="h-3.5 w-3.5" />
+              <span>ভিডিও</span>
+            </Link>
+            <Link
+              href="/photostory"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6d0c4] dark:border-[#242c47] bg-white dark:bg-[#101424] px-3 py-1.5 text-xs font-bold text-[#0d0d12] dark:text-slate-100 hover:border-[#C9971A] hover:text-[#C9971A] transition-colors"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              <span>ছবি</span>
+            </Link>
+          </div>
+          <div className="md:hidden w-16 flex justify-end">
+            <Link
+              href="/tube"
+              aria-label="ভিডিও থিয়েটার"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#C8102E] text-white"
+            >
+              <Film className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Editorial Category Bar (Clean Vanity Fair Underlines) */}
+      <nav
+        aria-label="মূল বিভাগসমূহ"
+        className="sticky top-0 z-40 border-b border-[#e6e1d8] dark:border-[#1f2640] bg-[#FAF8F5]/95 dark:bg-[#070913]/95 backdrop-blur-md"
+      >
+        <div className="site-container flex items-center justify-start md:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+          <Link
+            href="/"
+            className={`shrink-0 px-3 py-3 text-[13.5px] font-extrabold border-b-2 transition-colors ${
+              pathname === "/"
+                ? "border-[#C8102E] text-[#C8102E]"
+                : "border-transparent text-[#0d0d12] dark:text-slate-200 hover:text-[#0A4DA2] dark:hover:text-[#F5B731]"
+            }`}
+          >
+            প্রচ্ছদ
+          </Link>
+
+          {primary.map((item) => {
+            const isActive =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.slug}
+                href={item.href}
+                className={`shrink-0 px-3 py-3 text-[13.5px] font-bold border-b-2 transition-colors ${
+                  isActive
+                    ? "border-[#C8102E] text-[#C8102E]"
+                    : "border-transparent text-[#27272a] dark:text-slate-200 hover:text-[#0A4DA2] dark:hover:text-[#F5B731]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
+          <Link
+            href="/tube"
+            className={`shrink-0 px-3 py-3 text-[13.5px] font-bold border-b-2 transition-colors ${
+              pathname === "/tube"
+                ? "border-[#C8102E] text-[#C8102E]"
+                : "border-transparent text-[#27272a] dark:text-slate-200 hover:text-[#C8102E]"
+            }`}
+          >
+            ভিডিও থিয়েটার
+          </Link>
+          <Link
+            href="/photostory"
+            className={`shrink-0 px-3 py-3 text-[13.5px] font-bold border-b-2 transition-colors ${
+              pathname === "/photostory"
+                ? "border-[#C8102E] text-[#C8102E]"
+                : "border-transparent text-[#27272a] dark:text-slate-200 hover:text-[#C9971A]"
+            }`}
+          >
+            ফটো লুকবুক
+          </Link>
+        </div>
+      </nav>
+
+      {/* Expandable Live Search Drawer */}
+      {searchOpen && (
+        <div className="border-b border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424]">
+          <div className="site-container py-3.5">
+            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="তারকা, সিনেমা, নাটক বা বিনোদনের খবর খুঁজুন..."
+                autoFocus
+                className="flex-1 rounded-full border border-[#d6d0c4] dark:border-[#242c47] bg-[#FAF8F5] dark:bg-[#070913] px-4 py-2 text-sm text-[#0d0d12] dark:text-white focus:border-[#0A4DA2] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-full bg-[#0A4DA2] hover:bg-[#083c80] px-5 py-2 text-sm font-bold text-white transition-colors"
+              >
+                খুঁজুন
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                aria-label="বন্ধ করুন"
+                className="rounded-full border border-[#d6d0c4] dark:border-[#242c47] p-2 text-[#52525b] dark:text-slate-300"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </form>
+
+            {searchResults.length > 0 && (
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {searchResults.map((a) => (
+                  <Link
+                    key={a.id}
+                    href={`/news/${encodeURIComponent(a.id)}`}
+                    onClick={() => setSearchOpen(false)}
+                    className="rounded-lg border border-[#e6e1d8] dark:border-[#1f2640] bg-[#FAF8F5] dark:bg-[#070913] px-3.5 py-2.5 text-xs hover:border-[#0A4DA2] transition-colors"
+                  >
+                    <span className="font-extrabold text-[#C8102E]">
+                      {categoryDisplayName(a.category, a.categoryLabel)}
+                    </span>
+                    <p className="mt-0.5 font-display-bn font-bold text-[#0d0d12] dark:text-white line-clamp-1">
+                      {a.title}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Optional Top Banner Ad (Occupies 0px when no active backend ad) */}
+      <PublicAd slot="BANNER_TOP" />
+
+      {/* Luxury Slide-Over Magazine Menu Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="relative z-10 w-80 max-w-full bg-[#FAF8F5] dark:bg-[#070913] h-full shadow-2xl flex flex-col border-r border-[#e6e1d8] dark:border-[#1f2640]">
+            <div className="bg-[#070913] px-4 py-4 flex items-center justify-between border-b border-white/10">
+              <Link
+                href="/"
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center gap-2.5"
+              >
+                <img
+                  src={BRAND.logoPath}
+                  alt={BRAND.name}
+                  className="h-10 w-10 object-contain"
+                />
+                <div>
+                  <span className="block font-display-bn text-lg font-black text-white leading-none">
+                    btimes
+                  </span>
+                  <span className="text-[10px] font-bold text-[#F5B731]">
+                    বিটাইমস এন্টারটেইনমেন্ট
+                  </span>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="মেনু বন্ধ করুন"
+                className="rounded-full bg-white/10 p-1.5 text-white hover:bg-[#C8102E] transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-2">
+              <Link
+                href="/"
+                onClick={() => setDrawerOpen(false)}
+                className="block rounded-lg bg-[#0A4DA2] px-3.5 py-2.5 text-sm font-extrabold text-white"
+              >
+                প্রচ্ছদ
+              </Link>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {all.map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={item.href}
+                    onClick={() => setDrawerOpen(false)}
+                    className="rounded-lg border border-[#e6e1d8] dark:border-[#1f2640] bg-white dark:bg-[#101424] px-3 py-2 text-xs font-bold text-[#0d0d12] dark:text-slate-100 hover:border-[#0A4DA2] hover:text-[#0A4DA2] dark:hover:border-[#F5B731] dark:hover:text-[#F5B731] truncate transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+              <Link
+                href="/sitemap-page"
+                onClick={() => setDrawerOpen(false)}
+                className="block mt-3 rounded-lg border border-[#d6d0c4] dark:border-[#242c47] px-3 py-2 text-xs font-bold text-center text-[#0A4DA2] dark:text-[#F5B731] hover:bg-[#0A4DA2]/5"
+              >
+                সম্পূর্ণ সাইট ম্যাপ →
+              </Link>
+            </div>
+
+            <div className="p-4 border-t border-[#e6e1d8] dark:border-[#1f2640] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE_URL)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A4DA2] text-white"
+                >
+                  <FacebookIcon className="h-3.5 w-3.5" />
+                </a>
+                <Link
+                  href="/tube"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="ভিডিও"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C8102E] text-white"
+                >
+                  <YouTubeIcon className="h-4 w-4" />
+                </Link>
+                <a
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(BRAND.banglaName)}&url=${encodeURIComponent(SITE_URL)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0d0d12] text-white"
+                >
+                  <TwitterIcon className="h-3.5 w-3.5" />
+                </a>
+              </div>
+              <Link
+                href="/admin/login"
+                onClick={() => setDrawerOpen(false)}
+                className="text-xs font-extrabold text-[#C8102E] hover:underline"
+              >
+                এডিটরিয়াল ডেস্ক →
+              </Link>
+            </div>
+          </aside>
+        </div>
+      )}
+    </header>
+  );
+}
